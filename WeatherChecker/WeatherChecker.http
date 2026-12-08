@@ -1,0 +1,11 @@
+@WeatherChecker_HostAddress = http://localhost:5116
+
+GET {{WeatherChecker_HostAddress}}/weather/current?latitude=52.23&longitude=21.01
+Accept: application/json
+
+###
+
+GET {{WeatherChecker_HostAddress}}/weather/forecast?latitude=52.23&longitude=21.01&days=7
+Accept: application/json
+
+###
