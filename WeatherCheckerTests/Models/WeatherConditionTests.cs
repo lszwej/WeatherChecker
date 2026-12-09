@@ -5,11 +5,11 @@ namespace WeatherCheckerTests.Models;
 public sealed class WeatherConditionTests
 {
     [Theory]
-    [InlineData(0, "Clear sky")]
-    [InlineData(3, "Overcast")]
-    [InlineData(51, "Light drizzle")]
-    [InlineData(75, "Heavy snowfall")]
-    [InlineData(99, "Thunderstorm with heavy hail")]
+    [InlineData(0, "Bezchmurnie")]
+    [InlineData(3, "Zachmurzenie całkowite")]
+    [InlineData(51, "Słaba mżawka")]
+    [InlineData(75, "Intensywne opady śniegu")]
+    [InlineData(99, "Burza z silnym gradem")]
     public void FromWmoCode_KnownCode_ReturnsMatchingDescription(int code, string expectedDescription)
     {
         var condition = WeatherCondition.FromWmoCode(code);
@@ -25,7 +25,7 @@ public sealed class WeatherConditionTests
     {
         var condition = WeatherCondition.FromWmoCode(code);
 
-        Assert.Equal(new WeatherCondition(code, "Unknown"), condition);
+        Assert.Equal(new WeatherCondition(code, "Nieznane"), condition);
     }
 
     [Fact]
@@ -33,6 +33,6 @@ public sealed class WeatherConditionTests
     {
         var condition = WeatherCondition.FromWmoCode(null);
 
-        Assert.Equal(new WeatherCondition(null, "Unknown"), condition);
+        Assert.Equal(new WeatherCondition(null, "Nieznane"), condition);
     }
 }

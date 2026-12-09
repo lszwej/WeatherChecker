@@ -61,7 +61,7 @@ public sealed class OpenMeteoWeatherServiceTests
             ApparentTemperatureCelsius: -2.1,
             RelativeHumidityPercent: 83,
             WindSpeedKmh: 24.5,
-            Condition: new WeatherCondition(51, "Light drizzle"));
+            Condition: new WeatherCondition(51, "Słaba mżawka"));
         Assert.Equal(expected, weather);
     }
 
@@ -86,7 +86,7 @@ public sealed class OpenMeteoWeatherServiceTests
         Assert.Null(weather.ApparentTemperatureCelsius);
         Assert.Null(weather.RelativeHumidityPercent);
         Assert.Null(weather.WindSpeedKmh);
-        Assert.Equal(new WeatherCondition(null, "Unknown"), weather.Condition);
+        Assert.Equal(new WeatherCondition(null, "Nieznane"), weather.Condition);
     }
 
     [Fact]
@@ -152,8 +152,8 @@ public sealed class OpenMeteoWeatherServiceTests
         Assert.Equal("Europe/Warsaw", forecast.TimeZone);
         Assert.Equal(
             [
-                new DailyForecast(new DateOnly(2026, 12, 8), 0.4, 3.5, 5.3, 26.6, new WeatherCondition(73, "Moderate snowfall")),
-                new DailyForecast(new DateOnly(2026, 12, 9), -1.5, 1.1, null, 21.6, new WeatherCondition(null, "Unknown")),
+                new DailyForecast(new DateOnly(2026, 12, 8), 0.4, 3.5, 5.3, 26.6, new WeatherCondition(73, "Umiarkowane opady śniegu")),
+                new DailyForecast(new DateOnly(2026, 12, 9), -1.5, 1.1, null, 21.6, new WeatherCondition(null, "Nieznane")),
             ],
             forecast.Days);
     }
