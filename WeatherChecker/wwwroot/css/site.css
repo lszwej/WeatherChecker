@@ -1,0 +1,103 @@
+:root {
+    color-scheme: light dark;
+    --accent: #2563eb;
+    --error: #dc2626;
+    --border: color-mix(in srgb, currentColor 25%, transparent);
+    font-family: system-ui, sans-serif;
+}
+
+body {
+    margin: 0;
+    display: grid;
+    place-items: start center;
+    min-height: 100vh;
+}
+
+main {
+    width: min(28rem, 100% - 2rem);
+    padding-block: 2rem;
+}
+
+form {
+    display: grid;
+    gap: 1rem;
+}
+
+.field {
+    display: grid;
+    gap: 0.25rem;
+}
+
+input {
+    padding: 0.5rem;
+    font: inherit;
+    border: 1px solid var(--border);
+    border-radius: 0.375rem;
+}
+
+input[aria-invalid="true"] {
+    border-color: var(--error);
+}
+
+.hint {
+    opacity: 0.7;
+}
+
+.error {
+    color: var(--error);
+    min-height: 1.2em;
+    font-size: 0.875rem;
+}
+
+.actions {
+    display: flex;
+    gap: 0.5rem;
+}
+
+button {
+    padding: 0.5rem 1rem;
+    font: inherit;
+    border: 1px solid var(--accent);
+    border-radius: 0.375rem;
+    background: var(--accent);
+    color: white;
+    cursor: pointer;
+}
+
+button.secondary {
+    background: transparent;
+    color: inherit;
+    border-color: var(--border);
+}
+
+button:disabled {
+    opacity: 0.6;
+    cursor: progress;
+}
+
+#result {
+    margin-top: 1.5rem;
+    padding: 1rem;
+    border: 1px solid var(--border);
+    border-radius: 0.5rem;
+}
+
+#result.failure {
+    border-color: var(--error);
+    color: var(--error);
+}
+
+#result dl {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 0.25rem 1rem;
+    margin: 0;
+}
+
+#result dt {
+    opacity: 0.7;
+}
+
+#result dd {
+    margin: 0;
+}

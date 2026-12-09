@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Sprawdzanie pogody dla lokalizacji</title>
+    <link rel="stylesheet" href="css/site.css">
+    <script type="module" src="js/weather-form.js"></script>
+</head>
+<body>
+<main>
+    <h1>Sprawdzanie pogody dla lokalizacji</h1>
+
+    <form id="weather-form" novalidate>
+        <div class="field">
+            <label for="latitude">Szerokość geograficzna</label>
+            <input id="latitude" name="latitude" type="number" inputmode="decimal"
+                   min="-90" max="90" step="any" required value="50.03" placeholder="np. 52.2297">
+            <small class="hint">od -90 do 90</small>
+            <span class="error" id="latitude-error" aria-live="polite"></span>
+        </div>
+
+        <div class="field">
+            <label for="longitude">Długość geograficzna</label>
+            <input id="longitude" name="longitude" type="number" inputmode="decimal"
+                   min="-180" max="180" step="any" required value="19.56" placeholder="np. 21.0122">
+            <small class="hint">od -180 do 180</small>
+            <span class="error" id="longitude-error" aria-live="polite"></span>
+        </div>
+
+        <div class="actions">
+            <button type="submit" id="submit-button">Sprawdź pogodę</button>
+            <button type="reset" class="secondary">Wyczyść</button>
+        </div>
+    </form>
+
+    <section id="result" aria-live="polite" hidden></section>
+</main>
+</body>
+</html>
