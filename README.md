@@ -1,31 +1,31 @@
 # WeatherChecker
 
-Aplikacja internetowa w .NET 10, która podaje aktualną pogodę i prognozę dzienną dla współrzędnych geograficznych. Dane pochodzą z darmowego API [Open-Meteo](https://open-meteo.com/), a opisy warunków pogodowych są po polsku.
+A .NET 10 web application that returns the current weather and a daily forecast for geographic coordinates. The data comes from the free [Open-Meteo](https://open-meteo.com/) API, and weather condition descriptions are in Polish.
 
-**Wersja działająca w Azure:** https://weatherchecker-20261208.azurewebsites.net
+**Live version on Azure:** https://weatherchecker-20261208.azurewebsites.net
 
-## Jak działa
+## How it works
 
-1. Użytkownik wpisuje w formularzu szerokość i długość geograficzną. Domyślnie są to 50.03 i 19.56. Formularz można też pominąć i wywołać API bezpośrednio.
-2. Endpoint sprawdza współrzędne: szerokość musi mieścić się w zakresie od -90 do 90, a długość od -180 do 180. Przy błędnych danych zwraca `400` ze szczegółami w formacie `ValidationProblem`.
-3. `OpenMeteoWeatherService` pobiera dane z Open-Meteo. Przy chwilowych błędach dostawcy zapytanie jest ponawiane (`AddStandardResilienceHandler`).
-4. Kod pogody WMO zwrócony przez Open-Meteo jest zamieniany na polski opis, np. `73` → „Umiarkowane opady śniegu”.
-5. Wynik wraca jako JSON, a formularz wyświetla go na stronie. Jeśli Open-Meteo nie odpowiada, aplikacja zwraca `502 Bad Gateway` w formacie `ProblemDetails`.
+1. The user enters latitude and longitude in the form. The defaults are 50.03 and 19.56. You can also skip the form and call the API directly.
+2. The endpoint validates the coordinates: latitude must be between -90 and 90, and longitude between -180 and 180. Invalid input returns `400` with details in `ValidationProblem` format.
+3. `OpenMeteoWeatherService` fetches the data from Open-Meteo. Requests are retried on transient provider errors (`AddStandardResilienceHandler`).
+4. The WMO weather code returned by Open-Meteo is mapped to a Polish description, e.g. `73` → "Umiarkowane opady śniegu" (moderate snowfall).
+5. The result is returned as JSON, and the form displays it on the page. If Open-Meteo does not respond, the application returns `502 Bad Gateway` in `ProblemDetails` format.
 
-## Interfejs
+## Interface
 
-### Strona WWW
+### Web page
 
-Pod adresem głównym (`/`) jest formularz „Sprawdzanie pogody dla lokalizacji”. Przycisk **Sprawdź pogodę** pobiera aktualne warunki, a **Wyczyść** czyści formularz.
+The root address (`/`) serves the form "Sprawdzanie pogody dla lokalizacji" (check the weather for a location). The **Sprawdź pogodę** (check weather) button fetches the current conditions, and **Wyczyść** (clear) resets the form.
 
 ### API
 
-| Metoda | Ścieżka | Parametry | Opis |
+| Method | Path | Parameters | Description |
 |---|---|---|---|
-| GET | `/weather/current` | `latitude`, `longitude` | Aktualna pogoda |
-| GET | `/weather/forecast` | `latitude`, `longitude`, `days` (1–16, domyślnie 7) | Prognoza dzienna |
+| GET | `/weather/current` | `latitude`, `longitude` | Current weather |
+| GET | `/weather/forecast` | `latitude`, `longitude`, `days` (1–16, default 7) | Daily forecast |
 
-Przykład:
+Example:
 
 ```
 GET https://weatherchecker-20261208.azurewebsites.net/weather/current?latitude=50.03&longitude=19.56
@@ -44,39 +44,39 @@ GET https://weatherchecker-20261208.azurewebsites.net/weather/current?latitude=5
 }
 ```
 
-Prognoza (`/weather/forecast`) zwraca dla każdego dnia: datę, temperaturę minimalną i maksymalną, sumę opadów, maksymalną prędkość wiatru i opis warunków.
+For each day, the forecast (`/weather/forecast`) returns: the date, minimum and maximum temperature, total precipitation, maximum wind speed and a description of the conditions.
 
-## Struktura projektu
+## Project structure
 
 ```
 WeatherChecker/
-├── Configuration/   # opcje Open-Meteo i rejestracja usług w DI
-├── Endpoints/       # endpointy minimal API (/weather/...)
-├── Inter/           # interfejsy (IWeatherService)
-├── Impl/            # implementacje: klient Open-Meteo, obsługa błędów dostawcy
-├── Models/          # rekordy domenowe i mapowanie kodów WMO
-└── wwwroot/         # formularz HTML, CSS i JS
-WeatherCheckerTests/ # testy xUnit (jednostkowe i integracyjne z WebApplicationFactory)
+├── Configuration/   # Open-Meteo options and DI service registration
+├── Endpoints/       # minimal API endpoints (/weather/...)
+├── Inter/           # interfaces (IWeatherService)
+├── Impl/            # implementations: Open-Meteo client, provider error handling
+├── Models/          # domain records and WMO code mapping
+└── wwwroot/         # HTML form, CSS and JS
+WeatherCheckerTests/ # xUnit tests (unit tests and integration tests with WebApplicationFactory)
 ```
 
-## Uruchomienie lokalne
+## Running locally
 
-Wymagany jest .NET 10 SDK.
+Requires the .NET 10 SDK.
 
 ```powershell
 dotnet run --project .\WeatherChecker\WeatherChecker.csproj
 ```
 
-Adres aplikacji jest wypisywany w konsoli i zdefiniowany w `Properties/launchSettings.json`. W środowisku Development opis OpenAPI jest dostępny pod `/openapi/v1.json`.
+The application URL is printed to the console and defined in `Properties/launchSettings.json`. In the Development environment, the OpenAPI document is available at `/openapi/v1.json`.
 
-Adres API Open-Meteo jest ustawiony w `appsettings.json` w sekcji `OpenMeteo:BaseUrl`.
+The Open-Meteo API URL is set in `appsettings.json` under `OpenMeteo:BaseUrl`.
 
-## Testy
+## Tests
 
 ```powershell
 dotnet test
 ```
 
-## Licencja
+## License
 
-Projekt jest udostępniony na licencji opisanej w pliku [LICENSE](LICENSE).
+The project is released under the license described in the [LICENSE](LICENSE) file.
