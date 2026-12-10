@@ -6,7 +6,7 @@ A .NET 10 web application that returns the current weather and a daily forecast 
 
 ## How it works
 
-1. The user enters latitude and longitude in the form. The defaults are 50.03 and 19.56. You can also skip the form and call the API directly.
+1. The user enters latitude and longitude in the form or picks one of the example Polish cities above it. The fields start empty. You can also skip the form and call the API directly.
 2. The endpoint validates the coordinates: latitude must be between -90 and 90, and longitude between -180 and 180. Invalid input returns `400` with details in `ValidationProblem` format.
 3. `OpenMeteoWeatherService` fetches the data from Open-Meteo. Requests are retried on transient provider errors (`AddStandardResilienceHandler`).
 4. The WMO weather code returned by Open-Meteo is mapped to a Polish description, e.g. `73` → "Umiarkowane opady śniegu" (moderate snowfall).
@@ -16,7 +16,7 @@ A .NET 10 web application that returns the current weather and a daily forecast 
 
 ### Web page
 
-The root address (`/`) serves the form "Sprawdzanie pogody dla lokalizacji" (check the weather for a location). The **Sprawdź pogodę** (check weather) button fetches the current conditions, and **Wyczyść** (clear) resets the form.
+The root address (`/`) serves the form "Sprawdzanie pogody dla lokalizacji" (check the weather for a location). The **Sprawdź pogodę** (check weather) button fetches the current conditions, and **Wyczyść** (clear) sets both coordinates to 0.0.
 
 ### API
 
@@ -57,6 +57,7 @@ WeatherChecker/
 ├── Models/          # domain records and WMO code mapping
 └── wwwroot/         # HTML form, CSS and JS
 WeatherCheckerTests/ # xUnit tests (unit tests and integration tests with WebApplicationFactory)
+install/             # PowerShell scripts that create and update the Azure deployment
 ```
 
 ## Running locally
@@ -76,6 +77,53 @@ The Open-Meteo API URL is set in `appsettings.json` under `OpenMeteo:BaseUrl`.
 ```powershell
 dotnet test
 ```
+
+## Deploying to Azure
+
+The `install` folder contains PowerShell scripts that deploy the application to Azure App Service (Linux, .NET 10). Run them from the repository root in Windows PowerShell 5.1 or PowerShell 7.
+
+### Prerequisites
+
+- [Azure CLI](https://learn.microsoft.com/cli/azure/install-azure-cli-windows): `winget install --id Microsoft.AzureCLI`
+- .NET 10 SDK
+- `tar.exe`, which ships with Windows 10 1803 and later. The scripts use it to build the ZIP package because PowerShell's `Compress-Archive` writes `\` in paths, which Azure (Kudu) rejects.
+
+### Signing in
+
+You do not need to run `az login` yourself. Both scripts check first whether the Azure CLI already holds a valid sign-in. If there is none, or if it has expired, or if Azure requires MFA again (error `AADSTS50076`), the script runs `az login` and opens a browser window where you complete the sign-in. It reuses the tenant you signed in to last, so MFA is requested for the right directory. To pick a tenant explicitly, pass `-TenantId <tenant-id>` to either script.
+
+If script execution is blocked, allow it for the current session only:
+
+```powershell
+Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
+```
+
+### First deployment (creating the application)
+
+```powershell
+.\install\New-WeatherCheckerAzure.ps1 -AppName weatherchecker-<unique-suffix>
+```
+
+The script creates the resource group, the App Service plan and the web app, enforces HTTPS, then builds the application and deploys it. It is safe to run again: resources that already exist are reused. The app name becomes part of the `<app-name>.azurewebsites.net` address. It must be globally unique and use only lowercase letters, digits and hyphens (2–60 characters).
+
+| Parameter | Default | Description |
+|---|---|---|
+| `-AppName` | `weatherchecker-20261208` | Web app name |
+| `-ResourceGroup` | `rg-weatherchecker` | Resource group |
+| `-Location` | `swedencentral` | Azure region. Some regions do not accept new free (F1) plans; if that happens, try another one. |
+| `-PlanName` | `plan-weatherchecker` | App Service plan |
+| `-Sku` | `F1` | Plan pricing tier (`F1` is free) |
+| `-TenantId` | last used tenant | Microsoft Entra tenant to sign in to |
+
+### Updating the application
+
+After changing the code, deploy the current working tree to the existing app:
+
+```powershell
+.\install\Update-WeatherCheckerAzure.ps1
+```
+
+For an app with a different name, resource group or tenant, pass `-AppName`, `-ResourceGroup` or `-TenantId`. After signing in, the script runs `dotnet publish` in Release mode and packs the output with `tar.exe`. If the app is stopped, the script starts it. Then it deploys the package with `az webapp deploy` and checks that `/weather/current` responds. On the free F1 tier, the first request after a deployment can take a minute. After a deployment, refresh the page with Ctrl+F5 so the browser does not serve cached JS and CSS.
 
 ## License
 

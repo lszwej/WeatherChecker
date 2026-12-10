@@ -1,4 +1,9 @@
 <Solution>
+  <Folder Name="/install/">
+    <File Path="install/New-WeatherCheckerAzure.ps1" />
+    <File Path="install/Update-WeatherCheckerAzure.ps1" />
+    <File Path="install/WeatherCheckerAzure.psm1" />
+  </Folder>
   <Project Path="WeatherChecker/WeatherChecker.csproj" />
   <Project Path="WeatherCheckerTests/WeatherCheckerTests.csproj" />
 </Solution>
