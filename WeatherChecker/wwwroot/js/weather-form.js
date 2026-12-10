@@ -1,7 +1,10 @@
 const currentWeatherEndpoint = "/weather/current";
+const clearedCoordinates = Object.freeze({ latitude: "0.0", longitude: "0.0" });
 
 const form = document.getElementById("weather-form");
 const submitButton = document.getElementById("submit-button");
+const clearButton = document.getElementById("clear-button");
+const cityExamplesList = form.querySelector(".city-examples");
 const resultSection = document.getElementById("result");
 const coordinateInputs = [form.elements.latitude, form.elements.longitude];
 
@@ -87,6 +90,8 @@ const fetchCurrentWeather = async ({ latitude, longitude }, signal) => {
     const response = await fetch(`${currentWeatherEndpoint}?${query}`, {
         headers: { Accept: "application/json" },
         signal,
+    }).catch((error) => {
+        throw error.name === "AbortError" ? error : new Error("Brak połączenia z serwerem.");
     });
     if (!response.ok) throw new Error(await problemMessageFrom(response));
     return response.json();
@@ -121,9 +126,7 @@ form.addEventListener("submit", async (event) => {
         renderWeather(await fetchCurrentWeather(coordinates, request.signal));
     } catch (error) {
         if (error.name === "AbortError") return;
-        renderFailure(error instanceof TypeError
-            ? "Brak połączenia z serwerem."
-            : error.message);
+        renderFailure(error.message);
     } finally {
         if (pendingRequest === request) {
             pendingRequest = null;
@@ -132,11 +135,22 @@ form.addEventListener("submit", async (event) => {
     }
 });
 
-form.addEventListener("reset", () => {
+const fillCoordinates = ({ latitude, longitude }) => {
     cancelPendingRequest();
     setLoading(false);
     clearFieldErrors();
     hideResult();
+    form.elements.latitude.value = latitude;
+    form.elements.longitude.value = longitude;
+};
+
+clearButton.addEventListener("click", () => fillCoordinates(clearedCoordinates));
+
+cityExamplesList.addEventListener("click", (event) => {
+    const cityButton = event.target.closest(".city-example");
+    if (!cityButton) return;
+    fillCoordinates(cityButton.dataset);
+    form.elements.latitude.focus();
 });
 
 coordinateInputs.forEach((input) => input.addEventListener("input", () => {

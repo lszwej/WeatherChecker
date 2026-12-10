@@ -12,10 +12,22 @@
     <h1>Sprawdzanie pogody dla lokalizacji</h1>
 
     <form id="weather-form" novalidate>
+        <fieldset class="city-examples">
+            <legend>Przykładowe współrzędne największych miast Polski</legend>
+            <ul>
+                <li><button type="button" class="city-example" data-latitude="52.2297" data-longitude="21.0122">Warszawa <small>52.2297, 21.0122</small></button></li>
+                <li><button type="button" class="city-example" data-latitude="50.0647" data-longitude="19.9450">Kraków <small>50.0647, 19.9450</small></button></li>
+                <li><button type="button" class="city-example" data-latitude="51.7592" data-longitude="19.4560">Łódź <small>51.7592, 19.4560</small></button></li>
+                <li><button type="button" class="city-example" data-latitude="51.1079" data-longitude="17.0385">Wrocław <small>51.1079, 17.0385</small></button></li>
+                <li><button type="button" class="city-example" data-latitude="52.4064" data-longitude="16.9252">Poznań <small>52.4064, 16.9252</small></button></li>
+                <li><button type="button" class="city-example" data-latitude="54.3520" data-longitude="18.6466">Gdańsk <small>54.3520, 18.6466</small></button></li>
+            </ul>
+        </fieldset>
+
         <div class="field">
             <label for="latitude">Szerokość geograficzna</label>
             <input id="latitude" name="latitude" type="number" inputmode="decimal"
-                   min="-90" max="90" step="any" required value="50.03" placeholder="np. 52.2297">
+                   min="-90" max="90" step="any" required placeholder="np. 52.2297">
             <small class="hint">od -90 do 90</small>
             <span class="error" id="latitude-error" aria-live="polite"></span>
         </div>
@@ -23,14 +35,14 @@
         <div class="field">
             <label for="longitude">Długość geograficzna</label>
             <input id="longitude" name="longitude" type="number" inputmode="decimal"
-                   min="-180" max="180" step="any" required value="19.56" placeholder="np. 21.0122">
+                   min="-180" max="180" step="any" required placeholder="np. 21.0122">
             <small class="hint">od -180 do 180</small>
             <span class="error" id="longitude-error" aria-live="polite"></span>
         </div>
 
         <div class="actions">
             <button type="submit" id="submit-button">Sprawdź pogodę</button>
-            <button type="reset" class="secondary">Wyczyść</button>
+            <button type="button" id="clear-button" class="secondary">Wyczyść</button>
         </div>
     </form>
 

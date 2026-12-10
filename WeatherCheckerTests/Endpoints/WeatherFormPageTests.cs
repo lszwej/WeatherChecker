@@ -19,7 +19,23 @@ public sealed class WeatherFormPageTests(WebApplicationFactory<Program> factory)
         Assert.Contains("""id="latitude" name="latitude" type="number" """.TrimEnd(), html);
         Assert.Contains("""min="-90" max="90" step="any" required""", html);
         Assert.Contains("""min="-180" max="180" step="any" required""", html);
-        Assert.Contains("""type="reset" """.TrimEnd(), html);
+        Assert.Contains("""id="clear-button" """.TrimEnd(), html);
+        Assert.DoesNotContain("value=", html);
+    }
+
+    [Theory]
+    [InlineData("Warszawa", "52.2297", "21.0122")]
+    [InlineData("Kraków", "50.0647", "19.9450")]
+    [InlineData("Gdańsk", "54.3520", "18.6466")]
+    public async Task Root_ListsCityCoordinateExamplesAboveLatitudeField(string city, string latitude, string longitude)
+    {
+        using var client = factory.CreateClient();
+
+        var html = await client.GetStringAsync("/");
+        var cityExampleIndex = html.IndexOf(
+            $"""data-latitude="{latitude}" data-longitude="{longitude}">{city}""", StringComparison.Ordinal);
+
+        Assert.InRange(cityExampleIndex, 0, html.IndexOf("""id="latitude" """.TrimEnd(), StringComparison.Ordinal));
     }
 
     [Theory]
