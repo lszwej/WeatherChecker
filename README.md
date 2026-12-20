@@ -16,7 +16,7 @@ A .NET 10 web application that returns the current weather and a daily forecast 
 
 ### Web page
 
-The root address (`/`) serves the form "Sprawdzanie pogody dla lokalizacji" (check the weather for a location). The **Sprawdź pogodę** (check weather) button fetches the current conditions, and **Wyczyść** (clear) sets both coordinates to 0.0.
+The root address (`/`) serves the form "Sprawdzanie pogody dla lokalizacji" (check the weather for a location). The **Sprawdź pogodę** (check weather) button fetches the current conditions, and **Wyczyść** (clear) empties both coordinate fields.
 
 ### API
 

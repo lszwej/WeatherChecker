@@ -1,5 +1,5 @@
 const currentWeatherEndpoint = "/weather/current";
-const clearedCoordinates = Object.freeze({ latitude: "0.0", longitude: "0.0" });
+const clearedCoordinates = Object.freeze({ latitude: "", longitude: "" });
 
 const form = document.getElementById("weather-form");
 const submitButton = document.getElementById("submit-button");
