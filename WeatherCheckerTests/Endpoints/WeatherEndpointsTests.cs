@@ -11,6 +11,7 @@ using WeatherCheckerTests.Impl;
 
 namespace WeatherCheckerTests.Endpoints;
 
+[Collection(WebHostCollection.Name)]
 public sealed class WeatherEndpointsTests(WebApplicationFactory<Program> factory)
     : IClassFixture<WebApplicationFactory<Program>>
 {

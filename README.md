@@ -50,7 +50,7 @@ For each day, the forecast (`/weather/forecast`) returns: the date, minimum and 
 
 ```
 WeatherChecker/
-├── Configuration/   # Open-Meteo options and DI service registration
+├── Configuration/   # Open-Meteo options, DI service registration and Serilog log paths
 ├── Endpoints/       # minimal API endpoints (/weather/...)
 ├── Inter/           # interfaces (IWeatherService)
 ├── Impl/            # implementations: Open-Meteo client, provider error handling
@@ -59,6 +59,18 @@ WeatherChecker/
 WeatherCheckerTests/ # xUnit tests (unit tests and integration tests with WebApplicationFactory)
 install/             # PowerShell scripts that create and update the Azure deployment
 ```
+
+## Logging
+
+The application logs with [Serilog](https://serilog.net/), configured in `appsettings.json` under `Serilog:WriteTo`. Everything goes to the console, including one line per HTTP request. Three log files roll daily, keep 31 files and are limited to 10 MB each:
+
+| File | Contents |
+|---|---|
+| `Logs\Information\weatherchecker-YYYYMMDD.log` | Only the entries "Current weather lookup performed" and "Daily forecast lookup performed", without coordinates or results |
+| `Logs\Warning\weatherchecker-YYYYMMDD.log` | Only warnings, e.g. a failed request to Open-Meteo and framework warnings |
+| `Logs\Error\weatherchecker-YYYYMMDD.log` | Errors and fatal errors: provider failures returned as 502, unhandled exceptions, startup crashes |
+
+Relative paths are resolved against the application directory (`AppContext.BaseDirectory`). On Azure the app runs in the `Azure` environment, and `appsettings.Azure.json` moves the files to `/home/LogFiles/WeatherChecker/...`, because the application directory may be read-only.
 
 ## Running locally
 
@@ -123,7 +135,7 @@ After changing the code, deploy the current working tree to the existing app:
 .\install\Update-WeatherCheckerAzure.ps1
 ```
 
-For an app with a different name, resource group or tenant, pass `-AppName`, `-ResourceGroup` or `-TenantId`. After signing in, the script runs `dotnet publish` in Release mode and packs the output with `tar.exe`. If the app is stopped, the script starts it. Then it deploys the package with `az webapp deploy` and checks that `/weather/current` responds. On the free F1 tier, the first request after a deployment can take a minute. After a deployment, refresh the page with Ctrl+F5 so the browser does not serve cached JS and CSS.
+For an app with a different name, resource group or tenant, pass `-AppName`, `-ResourceGroup` or `-TenantId`. After signing in, the script runs `dotnet publish` in Release mode and packs the output with `tar.exe`. If the app is stopped, the script starts it. It sets the app settings `ASPNETCORE_ENVIRONMENT=Azure` and `TZ=Europe/Warsaw`, then deploys the package with `az webapp deploy` and checks that `/weather/current` responds. On the free F1 tier, the first request after a deployment can take a minute. After a deployment, refresh the page with Ctrl+F5 so the browser does not serve cached JS and CSS.
 
 ## License
 

@@ -1,31 +1,54 @@
+using Serilog;
 using WeatherChecker.Configuration;
 using WeatherChecker.Endpoints;
 
-var builder = WebApplication.CreateBuilder(args);
+Log.Logger = new LoggerConfiguration()
+    .WriteTo.Console()
+    .CreateBootstrapLogger();
 
-builder.Services.AddOpenApi();
-builder.Services.AddValidation();
-builder.Services.AddWeatherServices(builder.Configuration);
-
-var app = builder.Build();
-
-app.UseExceptionHandler(new ExceptionHandlerOptions
+try
 {
-    StatusCodeSelector = exception => exception is BadHttpRequestException badRequest
-        ? badRequest.StatusCode
-        : StatusCodes.Status500InternalServerError,
-});
-app.UseStatusCodePages();
+    var builder = WebApplication.CreateBuilder(args);
+    builder.Configuration.ResolveRelativeLogPathsAgainst(AppContext.BaseDirectory);
 
-if (app.Environment.IsDevelopment())
-{
-    app.MapOpenApi();
+    builder.Services.AddSerilog((services, loggerConfiguration) => loggerConfiguration
+        .ReadFrom.Configuration(builder.Configuration)
+        .ReadFrom.Services(services)
+        .Enrich.FromLogContext());
+
+    builder.Services.AddOpenApi();
+    builder.Services.AddValidation();
+    builder.Services.AddWeatherServices(builder.Configuration);
+
+    var app = builder.Build();
+
+    app.UseExceptionHandler(new ExceptionHandlerOptions
+    {
+        StatusCodeSelector = exception => exception is BadHttpRequestException badRequest
+            ? badRequest.StatusCode
+            : StatusCodes.Status500InternalServerError,
+    });
+    app.UseStatusCodePages();
+
+    if (app.Environment.IsDevelopment())
+    {
+        app.MapOpenApi();
+    }
+
+    app.UseSerilogRequestLogging();
+    app.UseHttpsRedirection();
+    app.UseDefaultFiles();
+    app.UseStaticFiles();
+
+    app.MapWeatherEndpoints();
+
+    await app.RunAsync();
 }
-
-app.UseHttpsRedirection();
-app.UseDefaultFiles();
-app.UseStaticFiles();
-
-app.MapWeatherEndpoints();
-
-app.Run();
+catch (Exception exception) when (exception is not HostAbortedException)
+{
+    Log.Fatal(exception, "WeatherChecker terminated unexpectedly");
+}
+finally
+{
+    await Log.CloseAndFlushAsync();
+}

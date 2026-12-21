@@ -138,6 +138,18 @@ function Start-AzureWebAppIfStopped {
     }
 }
 
+function Set-WeatherCheckerAppSettings {
+    param(
+        [Parameter(Mandatory)][string]$ResourceGroup,
+        [Parameter(Mandatory)][string]$AppName
+    )
+
+    Write-Host "Setting app settings on '$AppName' (ASPNETCORE_ENVIRONMENT=Azure, TZ=Europe/Warsaw)..."
+    Invoke-AzureCli -Arguments @(
+        'webapp', 'config', 'appsettings', 'set', '--name', $AppName, '--resource-group', $ResourceGroup,
+        '--settings', 'ASPNETCORE_ENVIRONMENT=Azure', 'TZ=Europe/Warsaw', '--output', 'none') | Out-Null
+}
+
 function Publish-WeatherCheckerToAzure {
     param(
         [Parameter(Mandatory)][string]$ResourceGroup,
@@ -150,6 +162,7 @@ function Publish-WeatherCheckerToAzure {
 
     $packagePath = New-WeatherCheckerPackage
     Start-AzureWebAppIfStopped -ResourceGroup $ResourceGroup -AppName $AppName
+    Set-WeatherCheckerAppSettings -ResourceGroup $ResourceGroup -AppName $AppName
 
     Write-Host "Deploying to '$AppName'..."
     Invoke-AzureCli -Arguments @(
@@ -175,4 +188,4 @@ function Test-WeatherCheckerEndpoint {
     }
 }
 
-Export-ModuleMember -Function Assert-AppName, Initialize-AzureCli, Invoke-AzureCli, Test-AzureWebAppExists, New-WeatherCheckerPackage, Publish-WeatherCheckerToAzure
+Export-ModuleMember -Function Assert-AppName, Initialize-AzureCli, Invoke-AzureCli, Test-AzureWebAppExists, Set-WeatherCheckerAppSettings, New-WeatherCheckerPackage, Publish-WeatherCheckerToAzure
