@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Mvc.Testing;
 
 namespace WeatherCheckerTests.Endpoints;
 
+[Collection(WebHostCollection.Name)]
 public sealed class WeatherFormPageTests(WebApplicationFactory<Program> factory)
     : IClassFixture<WebApplicationFactory<Program>>
 {

@@ -23,7 +23,7 @@ internal sealed class OpenMeteoWeatherService(HttpClient httpClient, ILogger<Ope
         var current = response.Current
             ?? throw new WeatherProviderException("Open-Meteo response is missing current weather data.");
 
-        return new CurrentWeather(
+        var currentWeather = new CurrentWeather(
             Location: new GeoCoordinates(response.Latitude, response.Longitude),
             TimeZone: response.TimeZone ?? "GMT",
             ObservedAt: new DateTimeOffset(current.Time, TimeSpan.FromSeconds(response.UtcOffsetSeconds)),
@@ -32,6 +32,9 @@ internal sealed class OpenMeteoWeatherService(HttpClient httpClient, ILogger<Ope
             RelativeHumidityPercent: current.RelativeHumidity,
             WindSpeedKmh: current.WindSpeed,
             Condition: WeatherCondition.FromWmoCode(current.WeatherCode));
+
+        logger.LogInformation("Current weather lookup performed");
+        return currentWeather;
     }
 
     public async Task<WeatherForecast> GetDailyForecastAsync(
@@ -41,10 +44,13 @@ internal sealed class OpenMeteoWeatherService(HttpClient httpClient, ILogger<Ope
             location, string.Create(CultureInfo.InvariantCulture, $"daily={DailyVariables}&forecast_days={days}"));
         var response = await GetFromOpenMeteoAsync<OpenMeteoDailyResponse>(requestUri, cancellationToken);
 
-        return new WeatherForecast(
+        var forecast = new WeatherForecast(
             Location: new GeoCoordinates(response.Latitude, response.Longitude),
             TimeZone: response.TimeZone ?? "GMT",
             Days: MapDailyForecasts(response.Daily));
+
+        logger.LogInformation("Daily forecast lookup performed");
+        return forecast;
     }
 
     private static IReadOnlyList<DailyForecast> MapDailyForecasts(OpenMeteoDailyValues? daily)
