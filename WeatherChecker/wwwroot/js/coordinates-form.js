@@ -1,3 +1,4 @@
+import { setPlainText, setTranslatedText } from "./i18n.js";
 import { createWeatherLookup } from "./weather-lookup.js";
 
 const clearedCoordinates = Object.freeze({ latitude: "", longitude: "" });
@@ -11,27 +12,29 @@ const coordinateInputs = [form.elements.latitude, form.elements.longitude];
 const weatherLookup = createWeatherLookup({
     onLoadingChange: (isLoading) => {
         submitButton.disabled = isLoading;
-        submitButton.textContent = isLoading ? "Pobieranie…" : "Sprawdź pogodę";
+        setTranslatedText(submitButton, isLoading ? "action.loading" : "action.checkWeather");
     },
 });
 
-const validationMessageFor = (input) => {
+const validationErrorFor = (input) => {
     const { validity, min, max } = input;
-    if (validity.valueMissing) return "Pole jest wymagane.";
-    if (validity.badInput) return "Wpisz poprawną liczbę.";
-    if (validity.rangeUnderflow || validity.rangeOverflow) return `Wartość musi być w zakresie od ${min} do ${max}.`;
-    return "";
+    if (validity.valueMissing) return { key: "validation.required" };
+    if (validity.badInput) return { key: "validation.invalidNumber" };
+    if (validity.rangeUnderflow || validity.rangeOverflow) return { key: "validation.outOfRange", parameters: { min, max } };
+    return null;
 };
 
 const showFieldError = (input) => {
-    const message = validationMessageFor(input);
-    document.getElementById(`${input.id}-error`).textContent = message;
-    input.setAttribute("aria-invalid", String(message !== ""));
-    return message === "";
+    const error = validationErrorFor(input);
+    const errorElement = document.getElementById(`${input.id}-error`);
+    if (error) setTranslatedText(errorElement, error.key, error.parameters);
+    else setPlainText(errorElement, "");
+    input.setAttribute("aria-invalid", String(error !== null));
+    return error === null;
 };
 
 const clearFieldErrors = () => coordinateInputs.forEach((input) => {
-    document.getElementById(`${input.id}-error`).textContent = "";
+    setPlainText(document.getElementById(`${input.id}-error`), "");
     input.removeAttribute("aria-invalid");
 });
 

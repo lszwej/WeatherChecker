@@ -8,13 +8,13 @@ internal sealed class OpenMeteoLocationSearchService(
     HttpClient httpClient, ILogger<OpenMeteoLocationSearchService> logger) : ILocationSearchService
 {
     private const string SearchPath = "search";
-    private const string ResultLanguage = "pl";
     private const int MaxResults = 10;
 
-    public async Task<IReadOnlyList<LocationMatch>> SearchAsync(string name, CancellationToken cancellationToken)
+    public async Task<IReadOnlyList<LocationMatch>> SearchAsync(
+        string name, string language, CancellationToken cancellationToken)
     {
         var response = await httpClient.GetFromOpenMeteoAsync<OpenMeteoLocationSearchResponse>(
-            BuildSearchUri(name), logger, cancellationToken);
+            BuildSearchUri(name, language), logger, cancellationToken);
 
         return [.. (response.Results ?? []).SelectMany(MapCompleteResult)];
     }
@@ -24,8 +24,8 @@ internal sealed class OpenMeteoLocationSearchService(
             ? [new LocationMatch(name, result.Region, result.Country, new GeoCoordinates(latitude, longitude))]
             : [];
 
-    private static string BuildSearchUri(string name) =>
+    private static string BuildSearchUri(string name, string language) =>
         string.Create(
             CultureInfo.InvariantCulture,
-            $"{SearchPath}?name={Uri.EscapeDataString(name.Trim())}&count={MaxResults}&language={ResultLanguage}&format=json");
+            $"{SearchPath}?name={Uri.EscapeDataString(name.Trim())}&count={MaxResults}&language={Uri.EscapeDataString(language)}&format=json");
 }

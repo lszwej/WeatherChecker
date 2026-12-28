@@ -25,16 +25,17 @@
     const currentTheme = () => root.dataset.theme;
     const oppositeOf = (theme) => (theme === "dark" ? "light" : "dark");
 
-    const toggleLabelFor = (theme) =>
-        theme === "dark" ? "Przełącz na jasny motyw" : "Przełącz na ciemny motyw";
+    const toggleLabelOf = ({ dataset }) =>
+        currentTheme() === "dark" ? dataset.lightLabel : dataset.darkLabel;
 
     const syncToggleButton = () => {
         const toggleButton = document.getElementById("theme-toggle");
         if (!toggleButton) return;
-        const label = toggleLabelFor(currentTheme());
+        toggleButton.setAttribute("aria-pressed", String(currentTheme() === "dark"));
+        const label = toggleLabelOf(toggleButton);
+        if (!label) return;
         toggleButton.setAttribute("aria-label", label);
         toggleButton.title = label;
-        toggleButton.setAttribute("aria-pressed", String(currentTheme() === "dark"));
     };
 
     const applyTheme = (theme) => {
@@ -47,6 +48,8 @@
     darkSchemeQuery.addEventListener("change", () => {
         if (readStoredTheme() === null) applyTheme(systemTheme());
     });
+
+    document.addEventListener("weather-checker:language-change", syncToggleButton);
 
     document.addEventListener("DOMContentLoaded", () => {
         syncToggleButton();

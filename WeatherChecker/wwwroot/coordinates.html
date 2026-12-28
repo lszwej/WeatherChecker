@@ -3,34 +3,48 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Pogoda według współrzędnych</title>
+    <title data-i18n="page.coordinatesTitle">Pogoda według współrzędnych</title>
     <script src="js/theme.js"></script>
     <link rel="stylesheet" href="css/site.css">
+    <script type="module" src="js/language-menu.js"></script>
     <script type="module" src="js/coordinates-form.js"></script>
 </head>
 <body>
 <main>
     <header class="page-header">
-        <h1>Sprawdzanie pogody</h1>
-        <button type="button" id="theme-toggle" class="theme-toggle" aria-label="Przełącz motyw">
-            <svg class="theme-icon theme-icon-moon" viewBox="0 0 24 24" aria-hidden="true">
-                <path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/>
-            </svg>
-            <svg class="theme-icon theme-icon-sun" viewBox="0 0 24 24" aria-hidden="true">
-                <circle cx="12" cy="12" r="4.5"/>
-                <path d="M12 1.5v3M12 19.5v3M1.5 12h3M19.5 12h3M4.6 4.6l2.1 2.1M17.3 17.3l2.1 2.1M4.6 19.4l2.1-2.1M17.3 6.7l2.1-2.1"/>
-            </svg>
-        </button>
+        <h1 data-i18n="page.heading">Stacja pogody</h1>
+        <div class="header-actions">
+            <details id="language-menu" class="language-menu">
+                <summary class="icon-button" aria-label="Wybierz język" title="Wybierz język"
+                         data-i18n-attributes="aria-label:language.choose,title:language.choose">
+                    <img class="flag" src="img/flag-pl.svg" alt="">
+                </summary>
+                <ul class="language-options">
+                    <li><button type="button" class="language-option" data-language="pl" lang="pl"><img class="flag" src="img/flag-pl.svg" alt="">Polski</button></li>
+                    <li><button type="button" class="language-option" data-language="en" lang="en"><img class="flag" src="img/flag-gb.svg" alt="">English</button></li>
+                </ul>
+            </details>
+            <button type="button" id="theme-toggle" class="icon-button" aria-label="Przełącz motyw"
+                    data-i18n-attributes="data-light-label:theme.switchToLight,data-dark-label:theme.switchToDark">
+                <svg class="theme-icon theme-icon-moon" viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/>
+                </svg>
+                <svg class="theme-icon theme-icon-sun" viewBox="0 0 24 24" aria-hidden="true">
+                    <circle cx="12" cy="12" r="4.5"/>
+                    <path d="M12 1.5v3M12 19.5v3M1.5 12h3M19.5 12h3M4.6 4.6l2.1 2.1M17.3 17.3l2.1 2.1M4.6 19.4l2.1-2.1M17.3 6.7l2.1-2.1"/>
+                </svg>
+            </button>
+        </div>
     </header>
 
-    <nav class="page-nav" aria-label="Sposób wyszukiwania">
-        <a href="/">Lokalizacja</a>
-        <a href="/coordinates.html" aria-current="page">Współrzędne</a>
+    <nav class="page-nav" aria-label="Sposób wyszukiwania" data-i18n-attributes="aria-label:nav.label">
+        <a href="/" data-i18n="nav.location">Lokalizacja</a>
+        <a href="/coordinates.html" aria-current="page" data-i18n="nav.coordinates">Współrzędne</a>
     </nav>
 
     <form id="weather-form" novalidate>
         <fieldset class="city-examples">
-            <legend>Przykładowe współrzędne największych miast Polski</legend>
+            <legend data-i18n="coordinates.examples">Przykładowe współrzędne największych miast Polski</legend>
             <ul>
                 <li><button type="button" class="city-example choice" data-latitude="52.2297" data-longitude="21.0122">Warszawa <small>52.2297, 21.0122</small></button></li>
                 <li><button type="button" class="city-example choice" data-latitude="50.0647" data-longitude="19.9450">Kraków <small>50.0647, 19.9450</small></button></li>
@@ -42,24 +56,26 @@
         </fieldset>
 
         <div class="field">
-            <label for="latitude">Szerokość geograficzna</label>
+            <label for="latitude" data-i18n="coordinates.latitude">Szerokość geograficzna</label>
             <input id="latitude" name="latitude" type="number" inputmode="decimal"
-                   min="-90" max="90" step="any" required placeholder="np. 52.2297">
-            <small class="hint">od -90 do 90</small>
+                   min="-90" max="90" step="any" required placeholder="np. 52.2297"
+                   data-i18n-attributes="placeholder:coordinates.latitudeExample">
+            <small class="hint" data-i18n="coordinates.latitudeRange">od -90 do 90</small>
             <span class="error" id="latitude-error" aria-live="polite"></span>
         </div>
 
         <div class="field">
-            <label for="longitude">Długość geograficzna</label>
+            <label for="longitude" data-i18n="coordinates.longitude">Długość geograficzna</label>
             <input id="longitude" name="longitude" type="number" inputmode="decimal"
-                   min="-180" max="180" step="any" required placeholder="np. 21.0122">
-            <small class="hint">od -180 do 180</small>
+                   min="-180" max="180" step="any" required placeholder="np. 21.0122"
+                   data-i18n-attributes="placeholder:coordinates.longitudeExample">
+            <small class="hint" data-i18n="coordinates.longitudeRange">od -180 do 180</small>
             <span class="error" id="longitude-error" aria-live="polite"></span>
         </div>
 
         <div class="actions">
-            <button type="submit" id="submit-button">Sprawdź pogodę</button>
-            <button type="button" id="clear-button" class="secondary">Wyczyść</button>
+            <button type="submit" id="submit-button" data-i18n="action.checkWeather">Sprawdź pogodę</button>
+            <button type="button" id="clear-button" class="secondary" data-i18n="action.clear">Wyczyść</button>
         </div>
     </form>
 

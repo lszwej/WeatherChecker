@@ -21,7 +21,7 @@ public sealed class OpenMeteoLocationSearchServiceTests
             """;
         var service = CreateService(StubHttpMessageHandler.RespondingWith(json));
 
-        var matches = await service.SearchAsync("Łódź", CancellationToken.None);
+        var matches = await service.SearchAsync("Łódź", "pl", CancellationToken.None);
 
         Assert.Equal(
             [
@@ -39,7 +39,7 @@ public sealed class OpenMeteoLocationSearchServiceTests
     {
         var service = CreateService(StubHttpMessageHandler.RespondingWith(json));
 
-        Assert.Empty(await service.SearchAsync("Łódź", CancellationToken.None));
+        Assert.Empty(await service.SearchAsync("Łódź", "pl", CancellationToken.None));
     }
 
     [Fact]
@@ -47,11 +47,23 @@ public sealed class OpenMeteoLocationSearchServiceTests
     {
         var handler = StubHttpMessageHandler.RespondingWith("{}");
 
-        await CreateService(handler).SearchAsync("  Łódź&count=99 ", CancellationToken.None);
+        await CreateService(handler).SearchAsync("  Łódź&count=99 ", "pl", CancellationToken.None);
 
         var requestUri = Assert.Single(handler.ReceivedRequests).RequestUri!;
         Assert.Equal("/v1/search", requestUri.AbsolutePath);
         Assert.Equal("?name=%C5%81%C3%B3d%C5%BA%26count%3D99&count=10&language=pl&format=json", requestUri.Query);
+    }
+
+    [Theory]
+    [InlineData("pl")]
+    [InlineData("en")]
+    public async Task SearchAsync_Language_IsSentToProvider(string language)
+    {
+        var handler = StubHttpMessageHandler.RespondingWith("{}");
+
+        await CreateService(handler).SearchAsync("Warsaw", language, CancellationToken.None);
+
+        Assert.Contains($"&language={language}&", Assert.Single(handler.ReceivedRequests).RequestUri!.Query);
     }
 
     [Fact]
@@ -60,7 +72,7 @@ public sealed class OpenMeteoLocationSearchServiceTests
         var service = CreateService(StubHttpMessageHandler.RespondingWith("{}", HttpStatusCode.ServiceUnavailable));
 
         var exception = await Assert.ThrowsAsync<WeatherProviderException>(
-            () => service.SearchAsync("Łódź", CancellationToken.None));
+            () => service.SearchAsync("Łódź", "pl", CancellationToken.None));
 
         Assert.Contains("503", exception.Message);
     }
