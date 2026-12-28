@@ -9,3 +9,8 @@ GET {{WeatherChecker_HostAddress}}/weather/forecast?latitude=52.23&longitude=21.
 Accept: application/json
 
 ###
+
+GET {{WeatherChecker_HostAddress}}/locations?name=Warszawa
+Accept: application/json
+
+###

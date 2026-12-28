@@ -1,14 +1,14 @@
 # WeatherChecker
 
-A .NET 10 web application that returns the current weather and a daily forecast for geographic coordinates. The data comes from the free [Open-Meteo](https://open-meteo.com/) API, and weather condition descriptions are in Polish.
+A .NET 10 web application that returns the current weather and a daily forecast for a place name or geographic coordinates. The data comes from the free [Open-Meteo](https://open-meteo.com/) API, and weather condition descriptions are in Polish.
 
 **Live version on Azure:** https://weatherchecker-20261208.azurewebsites.net
 
 ## How it works
 
-1. The user enters latitude and longitude in the form or picks one of the example Polish cities above it. The fields start empty. You can also skip the form and call the API directly.
+1. On the main page the user searches for a place by name and picks one of the matches, which fetches the weather. On the coordinates page the user enters latitude and longitude or picks one of the example Polish cities. The fields start empty. You can also skip the pages and call the API directly.
 2. The endpoint validates the coordinates: latitude must be between -90 and 90, and longitude between -180 and 180. Invalid input returns `400` with details in `ValidationProblem` format.
-3. `OpenMeteoWeatherService` fetches the data from Open-Meteo. Requests are retried on transient provider errors (`AddStandardResilienceHandler`).
+3. `OpenMeteoWeatherService` fetches the data from Open-Meteo. Place names are resolved by `OpenMeteoLocationSearchService`, which uses the separate Open-Meteo geocoding API, because the forecast API accepts only coordinates. Requests are retried on transient provider errors (`AddStandardResilienceHandler`).
 4. The WMO weather code returned by Open-Meteo is mapped to a Polish description, e.g. `73` → "Umiarkowane opady śniegu" (moderate snowfall).
 5. The result is returned as JSON, and the form displays it on the page. If Open-Meteo does not respond, the application returns `502 Bad Gateway` in `ProblemDetails` format.
 
@@ -16,7 +16,14 @@ A .NET 10 web application that returns the current weather and a daily forecast 
 
 ### Web page
 
-The root address (`/`) serves the form "Sprawdzanie pogody dla lokalizacji" (check the weather for a location). The **Sprawdź pogodę** (check weather) button fetches the current conditions, and **Wyczyść** (clear) empties both coordinate fields.
+The site has two pages, linked by the navigation at the top:
+
+| Address | Page | Description |
+|---|---|---|
+| `/` | Lokalizacja (location) | **Szukaj** (search) lists up to 10 matching places with region, country and coordinates, so that places sharing a name can be told apart. Picking one fetches its current weather. |
+| `/coordinates.html` | Współrzędne (coordinates) | The user enters latitude and longitude or picks an example city, and **Sprawdź pogodę** (check weather) fetches the current conditions. |
+
+On both pages **Wyczyść** (clear) empties the fields and removes the result.
 
 ### API
 
@@ -24,6 +31,7 @@ The root address (`/`) serves the form "Sprawdzanie pogody dla lokalizacji" (che
 |---|---|---|---|
 | GET | `/weather/current` | `latitude`, `longitude` | Current weather |
 | GET | `/weather/forecast` | `latitude`, `longitude`, `days` (1–16, default 7) | Daily forecast |
+| GET | `/locations` | `name` (2–100 characters) | Places matching the name; an empty array if there are none |
 
 Example:
 
@@ -44,6 +52,19 @@ GET https://weatherchecker-20261208.azurewebsites.net/weather/current?latitude=5
 }
 ```
 
+Example place search, `GET /locations?name=Zakopane` (first match):
+
+```json
+[
+  {
+    "name": "Zakopane",
+    "region": "Województwo małopolskie",
+    "country": "Polska",
+    "coordinates": { "latitude": 49.29899, "longitude": 19.94885 }
+  }
+]
+```
+
 For each day, the forecast (`/weather/forecast`) returns: the date, minimum and maximum temperature, total precipitation, maximum wind speed and a description of the conditions.
 
 ## Project structure
@@ -51,11 +72,11 @@ For each day, the forecast (`/weather/forecast`) returns: the date, minimum and 
 ```
 WeatherChecker/
 ├── Configuration/   # Open-Meteo options, DI service registration and Serilog log paths
-├── Endpoints/       # minimal API endpoints (/weather/...)
-├── Inter/           # interfaces (IWeatherService)
-├── Impl/            # implementations: Open-Meteo client, provider error handling
+├── Endpoints/       # minimal API endpoints (/weather/..., /locations)
+├── Inter/           # interfaces (IWeatherService, ILocationSearchService)
+├── Impl/            # implementations: Open-Meteo clients, provider error handling
 ├── Models/          # domain records and WMO code mapping
-└── wwwroot/         # HTML form, CSS and JS
+└── wwwroot/         # HTML pages, CSS and JS
 WeatherCheckerTests/ # xUnit tests (unit tests and integration tests with WebApplicationFactory)
 install/             # PowerShell scripts that create and update the Azure deployment
 ```
@@ -82,7 +103,7 @@ dotnet run --project .\WeatherChecker\WeatherChecker.csproj
 
 The application URL is printed to the console and defined in `Properties/launchSettings.json`. In the Development environment, the OpenAPI document is available at `/openapi/v1.json`.
 
-The Open-Meteo API URL is set in `appsettings.json` under `OpenMeteo:BaseUrl`.
+The Open-Meteo API URLs are set in `appsettings.json`: `OpenMeteo:BaseUrl` for the forecast and `OpenMeteo:GeocodingBaseUrl` for the place search.
 
 ## Tests
 

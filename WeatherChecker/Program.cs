@@ -41,6 +41,7 @@ try
     app.UseStaticFiles();
 
     app.MapWeatherEndpoints();
+    app.MapLocationEndpoints();
 
     await app.RunAsync();
 }
