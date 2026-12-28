@@ -8,4 +8,7 @@ public sealed class OpenMeteoOptions
 
     [Required]
     public required Uri BaseUrl { get; init; }
+
+    [Required]
+    public required Uri GeocodingBaseUrl { get; init; }
 }

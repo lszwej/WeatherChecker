@@ -3,15 +3,15 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Sprawdzanie pogody dla lokalizacji</title>
+    <title>Pogoda według nazwy miejscowości</title>
     <script src="js/theme.js"></script>
     <link rel="stylesheet" href="css/site.css">
-    <script type="module" src="js/weather-form.js"></script>
+    <script type="module" src="js/location-search.js"></script>
 </head>
 <body>
 <main>
     <header class="page-header">
-        <h1>Sprawdzanie pogody dla lokalizacji</h1>
+        <h1>Sprawdzanie pogody</h1>
         <button type="button" id="theme-toggle" class="theme-toggle" aria-label="Przełącz motyw">
             <svg class="theme-icon theme-icon-moon" viewBox="0 0 24 24" aria-hidden="true">
                 <path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/>
@@ -23,39 +23,24 @@
         </button>
     </header>
 
-    <form id="weather-form" novalidate>
-        <fieldset class="city-examples">
-            <legend>Przykładowe współrzędne największych miast Polski</legend>
-            <ul>
-                <li><button type="button" class="city-example" data-latitude="52.2297" data-longitude="21.0122">Warszawa <small>52.2297, 21.0122</small></button></li>
-                <li><button type="button" class="city-example" data-latitude="50.0647" data-longitude="19.9450">Kraków <small>50.0647, 19.9450</small></button></li>
-                <li><button type="button" class="city-example" data-latitude="51.7592" data-longitude="19.4560">Łódź <small>51.7592, 19.4560</small></button></li>
-                <li><button type="button" class="city-example" data-latitude="51.1079" data-longitude="17.0385">Wrocław <small>51.1079, 17.0385</small></button></li>
-                <li><button type="button" class="city-example" data-latitude="52.4064" data-longitude="16.9252">Poznań <small>52.4064, 16.9252</small></button></li>
-                <li><button type="button" class="city-example" data-latitude="54.3520" data-longitude="18.6466">Gdańsk <small>54.3520, 18.6466</small></button></li>
-            </ul>
-        </fieldset>
+    <nav class="page-nav" aria-label="Sposób wyszukiwania">
+        <a href="/" aria-current="page">Lokalizacja</a>
+        <a href="/coordinates.html">Współrzędne</a>
+    </nav>
 
+    <form id="location-form" class="location-form" role="search" novalidate>
         <div class="field">
-            <label for="latitude">Szerokość geograficzna</label>
-            <input id="latitude" name="latitude" type="number" inputmode="decimal"
-                   min="-90" max="90" step="any" required placeholder="np. 52.2297">
-            <small class="hint">od -90 do 90</small>
-            <span class="error" id="latitude-error" aria-live="polite"></span>
+            <label for="location-name">Nazwa miejscowości</label>
+            <input id="location-name" name="location-name" type="search" maxlength="100"
+                   autocomplete="off" aria-describedby="location-name-error">
+            <span class="error" id="location-name-error" aria-live="polite"></span>
         </div>
-
-        <div class="field">
-            <label for="longitude">Długość geograficzna</label>
-            <input id="longitude" name="longitude" type="number" inputmode="decimal"
-                   min="-180" max="180" step="any" required placeholder="np. 21.0122">
-            <small class="hint">od -180 do 180</small>
-            <span class="error" id="longitude-error" aria-live="polite"></span>
-        </div>
-
         <div class="actions">
-            <button type="submit" id="submit-button">Sprawdź pogodę</button>
+            <button type="submit" id="location-search-button">Szukaj</button>
             <button type="button" id="clear-button" class="secondary">Wyczyść</button>
         </div>
+        <p id="location-status" class="location-status" aria-live="polite"></p>
+        <ul id="location-matches" class="location-matches" hidden></ul>
     </form>
 
     <section id="result" aria-live="polite" hidden></section>

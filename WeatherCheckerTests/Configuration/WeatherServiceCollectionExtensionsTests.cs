@@ -9,6 +9,8 @@ namespace WeatherCheckerTests.Configuration;
 
 public sealed class WeatherServiceCollectionExtensionsTests
 {
+    private const string ForecastBaseUrl = "https://api.open-meteo.com/v1/";
+    private const string GeocodingBaseUrl = "https://geocoding-api.open-meteo.com/v1/";
     private const string WeatherClientName = nameof(IWeatherService);
 
     [Fact]
@@ -19,6 +21,17 @@ public sealed class WeatherServiceCollectionExtensionsTests
         var weatherService = services.GetRequiredService<IWeatherService>();
 
         Assert.IsType<OpenMeteoWeatherService>(weatherService);
+        Assert.IsType<OpenMeteoLocationSearchService>(services.GetRequiredService<ILocationSearchService>());
+    }
+
+    [Fact]
+    public void AddWeatherServices_ValidConfiguration_ConfiguresSeparateGeocodingBaseAddress()
+    {
+        using var services = BuildServices(ForecastBaseUrl);
+
+        var httpClient = services.GetRequiredService<IHttpClientFactory>().CreateClient(nameof(ILocationSearchService));
+
+        Assert.Equal(new Uri(GeocodingBaseUrl), httpClient.BaseAddress);
     }
 
     [Theory]
@@ -44,12 +57,24 @@ public sealed class WeatherServiceCollectionExtensionsTests
             () => services.GetRequiredService<IOptions<OpenMeteoOptions>>().Value);
     }
 
-    private static ServiceProvider BuildServices(string? baseUrl)
+    [Theory]
+    [InlineData(null)]
+    [InlineData("/v1/")]
+    public void AddWeatherServices_MissingOrRelativeGeocodingBaseUrl_FailsOptionsValidation(string? geocodingBaseUrl)
+    {
+        using var services = BuildServices(ForecastBaseUrl, geocodingBaseUrl);
+
+        Assert.Throws<OptionsValidationException>(
+            () => services.GetRequiredService<IOptions<OpenMeteoOptions>>().Value);
+    }
+
+    private static ServiceProvider BuildServices(string? baseUrl, string? geocodingBaseUrl = GeocodingBaseUrl)
     {
         var configuration = new ConfigurationBuilder()
             .AddInMemoryCollection(new Dictionary<string, string?>
             {
                 [$"{OpenMeteoOptions.SectionName}:{nameof(OpenMeteoOptions.BaseUrl)}"] = baseUrl,
+                [$"{OpenMeteoOptions.SectionName}:{nameof(OpenMeteoOptions.GeocodingBaseUrl)}"] = geocodingBaseUrl,
             })
             .Build();
 

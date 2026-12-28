@@ -31,5 +31,15 @@ internal sealed record OpenMeteoDailyValues(
     [property: JsonPropertyName("precipitation_sum")] IReadOnlyList<double?>? PrecipitationSums,
     [property: JsonPropertyName("wind_speed_10m_max")] IReadOnlyList<double?>? MaxWindSpeeds);
 
+internal sealed record OpenMeteoLocationSearchResponse(
+    [property: JsonPropertyName("results")] IReadOnlyList<OpenMeteoLocationResult>? Results);
+
+internal sealed record OpenMeteoLocationResult(
+    [property: JsonPropertyName("name")] string? Name,
+    [property: JsonPropertyName("latitude")] double? Latitude,
+    [property: JsonPropertyName("longitude")] double? Longitude,
+    [property: JsonPropertyName("country")] string? Country,
+    [property: JsonPropertyName("admin1")] string? Region);
+
 internal sealed record OpenMeteoErrorResponse(
     [property: JsonPropertyName("reason")] string? Reason);

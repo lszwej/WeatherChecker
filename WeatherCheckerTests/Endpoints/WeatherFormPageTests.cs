@@ -7,12 +7,14 @@ namespace WeatherCheckerTests.Endpoints;
 public sealed class WeatherFormPageTests(WebApplicationFactory<Program> factory)
     : IClassFixture<WebApplicationFactory<Program>>
 {
+    private const string CoordinatesPagePath = "/coordinates.html";
+
     [Fact]
-    public async Task Root_ServesFormWithBoundedCoordinateInputs()
+    public async Task CoordinatesPage_ServesFormWithBoundedCoordinateInputs()
     {
         using var client = factory.CreateClient();
 
-        var response = await client.GetAsync("/");
+        var response = await client.GetAsync(CoordinatesPagePath);
         var html = await response.Content.ReadAsStringAsync();
 
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
@@ -22,17 +24,44 @@ public sealed class WeatherFormPageTests(WebApplicationFactory<Program> factory)
         Assert.Contains("""min="-180" max="180" step="any" required""", html);
         Assert.Contains("""id="clear-button" """.TrimEnd(), html);
         Assert.DoesNotContain("value=", html);
+        Assert.DoesNotContain("id=\"location-name\"", html);
+    }
+
+    [Fact]
+    public async Task Root_ServesOnlyLocationNameSearch()
+    {
+        using var client = factory.CreateClient();
+
+        var html = await client.GetStringAsync("/");
+
+        Assert.Contains("id=\"location-name\"", html);
+        Assert.Contains("id=\"clear-button\"", html);
+        Assert.DoesNotContain("id=\"latitude\"", html);
+    }
+
+    [Theory]
+    [InlineData("/")]
+    [InlineData(CoordinatesPagePath)]
+    public async Task Pages_LinkToEachOtherAndMarkCurrentPage(string currentPath)
+    {
+        using var client = factory.CreateClient();
+
+        var html = await client.GetStringAsync(currentPath);
+
+        Assert.Contains("<a href=\"/\"", html);
+        Assert.Contains($"<a href=\"{CoordinatesPagePath}\"", html);
+        Assert.Contains($"<a href=\"{currentPath}\" aria-current=\"page\"", html);
     }
 
     [Theory]
     [InlineData("Warszawa", "52.2297", "21.0122")]
     [InlineData("Kraków", "50.0647", "19.9450")]
     [InlineData("Gdańsk", "54.3520", "18.6466")]
-    public async Task Root_ListsCityCoordinateExamplesAboveLatitudeField(string city, string latitude, string longitude)
+    public async Task CoordinatesPage_ListsCityCoordinateExamplesAboveLatitudeField(string city, string latitude, string longitude)
     {
         using var client = factory.CreateClient();
 
-        var html = await client.GetStringAsync("/");
+        var html = await client.GetStringAsync(CoordinatesPagePath);
         var cityExampleIndex = html.IndexOf(
             $"""data-latitude="{latitude}" data-longitude="{longitude}">{city}""", StringComparison.Ordinal);
 
@@ -40,7 +69,10 @@ public sealed class WeatherFormPageTests(WebApplicationFactory<Program> factory)
     }
 
     [Theory]
-    [InlineData("/js/weather-form.js", "text/javascript")]
+    [InlineData("/js/coordinates-form.js", "text/javascript")]
+    [InlineData("/js/location-search.js", "text/javascript")]
+    [InlineData("/js/weather-lookup.js", "text/javascript")]
+    [InlineData("/js/api-client.js", "text/javascript")]
     [InlineData("/css/site.css", "text/css")]
     public async Task StaticAssets_AreServed(string path, string expectedMediaType)
     {
