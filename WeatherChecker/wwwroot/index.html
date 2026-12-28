@@ -3,41 +3,55 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Pogoda według nazwy miejscowości</title>
+    <title data-i18n="page.locationTitle">Pogoda według nazwy miejscowości</title>
     <script src="js/theme.js"></script>
     <link rel="stylesheet" href="css/site.css">
+    <script type="module" src="js/language-menu.js"></script>
     <script type="module" src="js/location-search.js"></script>
 </head>
 <body>
 <main>
     <header class="page-header">
-        <h1>Sprawdzanie pogody</h1>
-        <button type="button" id="theme-toggle" class="theme-toggle" aria-label="Przełącz motyw">
-            <svg class="theme-icon theme-icon-moon" viewBox="0 0 24 24" aria-hidden="true">
-                <path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/>
-            </svg>
-            <svg class="theme-icon theme-icon-sun" viewBox="0 0 24 24" aria-hidden="true">
-                <circle cx="12" cy="12" r="4.5"/>
-                <path d="M12 1.5v3M12 19.5v3M1.5 12h3M19.5 12h3M4.6 4.6l2.1 2.1M17.3 17.3l2.1 2.1M4.6 19.4l2.1-2.1M17.3 6.7l2.1-2.1"/>
-            </svg>
-        </button>
+        <h1 data-i18n="page.heading">Stacja pogody</h1>
+        <div class="header-actions">
+            <details id="language-menu" class="language-menu">
+                <summary class="icon-button" aria-label="Wybierz język" title="Wybierz język"
+                         data-i18n-attributes="aria-label:language.choose,title:language.choose">
+                    <img class="flag" src="img/flag-pl.svg" alt="">
+                </summary>
+                <ul class="language-options">
+                    <li><button type="button" class="language-option" data-language="pl" lang="pl"><img class="flag" src="img/flag-pl.svg" alt="">Polski</button></li>
+                    <li><button type="button" class="language-option" data-language="en" lang="en"><img class="flag" src="img/flag-gb.svg" alt="">English</button></li>
+                </ul>
+            </details>
+            <button type="button" id="theme-toggle" class="icon-button" aria-label="Przełącz motyw"
+                    data-i18n-attributes="data-light-label:theme.switchToLight,data-dark-label:theme.switchToDark">
+                <svg class="theme-icon theme-icon-moon" viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/>
+                </svg>
+                <svg class="theme-icon theme-icon-sun" viewBox="0 0 24 24" aria-hidden="true">
+                    <circle cx="12" cy="12" r="4.5"/>
+                    <path d="M12 1.5v3M12 19.5v3M1.5 12h3M19.5 12h3M4.6 4.6l2.1 2.1M17.3 17.3l2.1 2.1M4.6 19.4l2.1-2.1M17.3 6.7l2.1-2.1"/>
+                </svg>
+            </button>
+        </div>
     </header>
 
-    <nav class="page-nav" aria-label="Sposób wyszukiwania">
-        <a href="/" aria-current="page">Lokalizacja</a>
-        <a href="/coordinates.html">Współrzędne</a>
+    <nav class="page-nav" aria-label="Sposób wyszukiwania" data-i18n-attributes="aria-label:nav.label">
+        <a href="/" aria-current="page" data-i18n="nav.location">Lokalizacja</a>
+        <a href="/coordinates.html" data-i18n="nav.coordinates">Współrzędne</a>
     </nav>
 
     <form id="location-form" class="location-form" role="search" novalidate>
         <div class="field">
-            <label for="location-name">Nazwa miejscowości</label>
+            <label for="location-name" data-i18n="location.name">Nazwa miejscowości</label>
             <input id="location-name" name="location-name" type="search" maxlength="100"
                    autocomplete="off" aria-describedby="location-name-error">
             <span class="error" id="location-name-error" aria-live="polite"></span>
         </div>
         <div class="actions">
-            <button type="submit" id="location-search-button">Szukaj</button>
-            <button type="button" id="clear-button" class="secondary">Wyczyść</button>
+            <button type="submit" id="location-search-button" data-i18n="action.search">Szukaj</button>
+            <button type="button" id="clear-button" class="secondary" data-i18n="action.clear">Wyczyść</button>
         </div>
         <p id="location-status" class="location-status" aria-live="polite"></p>
         <ul id="location-matches" class="location-matches" hidden></ul>

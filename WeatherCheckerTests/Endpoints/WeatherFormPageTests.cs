@@ -54,6 +54,19 @@ public sealed class WeatherFormPageTests(WebApplicationFactory<Program> factory)
     }
 
     [Theory]
+    [InlineData("/")]
+    [InlineData(CoordinatesPagePath)]
+    public async Task Pages_OfferPolishAndEnglishWithFlags(string path)
+    {
+        using var client = factory.CreateClient();
+
+        var html = await client.GetStringAsync(path);
+
+        Assert.Contains("""data-language="pl" lang="pl"><img class="flag" src="img/flag-pl.svg" alt="">Polski""", html);
+        Assert.Contains("""data-language="en" lang="en"><img class="flag" src="img/flag-gb.svg" alt="">English""", html);
+    }
+
+    [Theory]
     [InlineData("Warszawa", "52.2297", "21.0122")]
     [InlineData("Kraków", "50.0647", "19.9450")]
     [InlineData("Gdańsk", "54.3520", "18.6466")]
@@ -73,6 +86,11 @@ public sealed class WeatherFormPageTests(WebApplicationFactory<Program> factory)
     [InlineData("/js/location-search.js", "text/javascript")]
     [InlineData("/js/weather-lookup.js", "text/javascript")]
     [InlineData("/js/api-client.js", "text/javascript")]
+    [InlineData("/js/i18n.js", "text/javascript")]
+    [InlineData("/js/translations.js", "text/javascript")]
+    [InlineData("/js/language-menu.js", "text/javascript")]
+    [InlineData("/img/flag-pl.svg", "image/svg+xml")]
+    [InlineData("/img/flag-gb.svg", "image/svg+xml")]
     [InlineData("/css/site.css", "text/css")]
     public async Task StaticAssets_AreServed(string path, string expectedMediaType)
     {

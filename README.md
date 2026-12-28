@@ -1,6 +1,6 @@
 # WeatherChecker
 
-A .NET 10 web application that returns the current weather and a daily forecast for a place name or geographic coordinates. The data comes from the free [Open-Meteo](https://open-meteo.com/) API, and weather condition descriptions are in Polish.
+A .NET 10 web application that returns the current weather and a daily forecast for a place name or geographic coordinates. The data comes from the free [Open-Meteo](https://open-meteo.com/) API, and the web page is available in Polish and English.
 
 **Live version on Azure:** https://weatherchecker-20261208.azurewebsites.net
 
@@ -25,13 +25,15 @@ The site has two pages, linked by the navigation at the top:
 
 On both pages **Wyczyść** (clear) empties the fields and removes the result.
 
+The flag button next to the theme toggle switches the page between Polish (default) and English. The choice is remembered in the browser. The API itself always returns weather condition descriptions in Polish; the page translates them from the WMO code.
+
 ### API
 
 | Method | Path | Parameters | Description |
 |---|---|---|---|
 | GET | `/weather/current` | `latitude`, `longitude` | Current weather |
 | GET | `/weather/forecast` | `latitude`, `longitude`, `days` (1–16, default 7) | Daily forecast |
-| GET | `/locations` | `name` (2–100 characters) | Places matching the name; an empty array if there are none |
+| GET | `/locations` | `name` (2–100 characters), `language` (`pl` or `en`, default `pl`) | Places matching the name, described in the given language; an empty array if there are none |
 
 Example:
 

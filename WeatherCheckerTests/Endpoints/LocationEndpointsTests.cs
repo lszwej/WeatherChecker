@@ -45,6 +45,32 @@ public sealed class LocationEndpointsTests(WebApplicationFactory<Program> factor
     public async Task SearchLocations_TooLongName_ReturnsValidationProblem() =>
         await AssertNameIsRejectedAsync(new string('a', 101));
 
+    [Theory]
+    [InlineData("", "pl")]
+    [InlineData("&language=pl", "pl")]
+    [InlineData("&language=en", "en")]
+    public async Task SearchLocations_Language_IsPassedToServiceAndDefaultsToPolish(string languageQuery, string expectedLanguage)
+    {
+        var locationSearchService = new FakeLocationSearchService();
+        using var client = CreateClient(locationSearchService);
+
+        await client.GetStringAsync($"/locations?name=Warsaw{languageQuery}");
+
+        Assert.Equal(expectedLanguage, Assert.Single(locationSearchService.ReceivedLanguages));
+    }
+
+    [Fact]
+    public async Task SearchLocations_UnsupportedLanguage_ReturnsValidationProblem()
+    {
+        var locationSearchService = new FakeLocationSearchService();
+        using var client = CreateClient(locationSearchService);
+
+        var response = await client.GetAsync("/locations?name=Warsaw&language=xx");
+
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+        Assert.Empty(locationSearchService.ReceivedNames);
+    }
+
     [Fact]
     public async Task SearchLocations_MissingName_ReturnsBadRequest()
     {

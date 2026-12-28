@@ -1,9 +1,10 @@
-const problemMessageFrom = async (response) => {
+import { LocalizedError } from "./i18n.js";
+
+const problemErrorFrom = async (response) => {
     const problem = await response.json().catch(() => null);
     const validationMessages = Object.values(problem?.errors ?? {}).flat();
-    return validationMessages.length > 0
-        ? validationMessages.join(" ")
-        : problem?.detail ?? problem?.title ?? `Błąd serwera (HTTP ${response.status}).`;
+    const message = validationMessages.join(" ") || problem?.detail || problem?.title;
+    return message ? new Error(message) : new LocalizedError("error.server", { status: response.status });
 };
 
 export const fetchJson = async (path, parameters, signal) => {
@@ -11,8 +12,8 @@ export const fetchJson = async (path, parameters, signal) => {
         headers: { Accept: "application/json" },
         signal,
     }).catch((error) => {
-        throw error.name === "AbortError" ? error : new Error("Brak połączenia z serwerem.");
+        throw error.name === "AbortError" ? error : new LocalizedError("error.connection");
     });
-    if (!response.ok) throw new Error(await problemMessageFrom(response));
+    if (!response.ok) throw await problemErrorFrom(response);
     return response.json();
 };

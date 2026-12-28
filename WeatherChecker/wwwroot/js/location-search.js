@@ -1,4 +1,5 @@
 import { fetchJson } from "./api-client.js";
+import { currentLanguage, LocalizedError, setErrorText, setPlainText, setTranslatedText } from "./i18n.js";
 import { createWeatherLookup } from "./weather-lookup.js";
 
 const locationsEndpoint = "/locations";
@@ -14,26 +15,26 @@ const matchesList = document.getElementById("location-matches");
 
 let pendingSearch = null;
 
-const setBusy = (isBusy, busyLabel) => {
+const setBusy = (isBusy, busyLabelKey) => {
     searchButton.disabled = isBusy;
-    searchButton.textContent = isBusy ? busyLabel : "Szukaj";
+    setTranslatedText(searchButton, isBusy ? busyLabelKey : "action.search");
 };
 
 const weatherLookup = createWeatherLookup({
-    onLoadingChange: (isLoading) => setBusy(isLoading, "Pobieranie…"),
+    onLoadingChange: (isLoading) => setBusy(isLoading, "action.loading"),
 });
 
 const describeLocation = ({ name, region, country }) => [name, region, country].filter(Boolean).join(", ");
 
 const formatCoordinates = ({ latitude, longitude }) => `${latitude.toFixed(4)}, ${longitude.toFixed(4)}`;
 
-const showError = (message) => {
-    errorElement.textContent = message;
+const showError = (error) => {
+    setErrorText(errorElement, error);
     nameInput.setAttribute("aria-invalid", "true");
 };
 
 const clearError = () => {
-    errorElement.textContent = "";
+    setPlainText(errorElement, "");
     nameInput.removeAttribute("aria-invalid");
 };
 
@@ -61,12 +62,12 @@ const resetSearch = () => {
     weatherLookup.reset();
     clearError();
     showMatches([]);
-    statusElement.textContent = "";
+    setPlainText(statusElement, "");
 };
 
 const selectLocation = (location) => {
     resetSearch();
-    statusElement.textContent = `Wybrano: ${describeLocation(location)}`;
+    setTranslatedText(statusElement, "location.selected", { location: describeLocation(location) });
     nameInput.focus();
     weatherLookup.show(location.coordinates);
 };
@@ -77,22 +78,20 @@ form.addEventListener("submit", async (event) => {
 
     const name = nameInput.value.trim();
     if (name.length < minNameLength) {
-        showError(`Wpisz co najmniej ${minNameLength} znaki.`);
+        showError(new LocalizedError("location.tooShort", { minLength: minNameLength }));
         return;
     }
 
     const search = new AbortController();
     pendingSearch = search;
-    setBusy(true, "Szukanie…");
+    setBusy(true, "action.searching");
 
     try {
-        const matches = await fetchJson(locationsEndpoint, { name }, search.signal);
+        const matches = await fetchJson(locationsEndpoint, { name, language: currentLanguage() }, search.signal);
         showMatches(matches);
-        statusElement.textContent = matches.length > 0
-            ? "Wybierz miejscowość z listy:"
-            : `Nie znaleziono miejscowości „${name}”.`;
+        setTranslatedText(statusElement, matches.length > 0 ? "location.choose" : "location.notFound", { name });
     } catch (error) {
-        if (error.name !== "AbortError") showError(error.message);
+        if (error.name !== "AbortError") showError(error);
     } finally {
         if (pendingSearch === search) {
             pendingSearch = null;

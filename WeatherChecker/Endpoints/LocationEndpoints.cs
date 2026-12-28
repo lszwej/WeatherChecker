@@ -9,6 +9,8 @@ public static class LocationEndpoints
 {
     private const int MinNameLength = 2;
     private const int MaxNameLength = 100;
+    private const string Polish = "pl";
+    private const string English = "en";
 
     public static IEndpointRouteBuilder MapLocationEndpoints(this IEndpointRouteBuilder app)
     {
@@ -24,6 +26,7 @@ public static class LocationEndpoints
     private static async Task<Ok<IReadOnlyList<LocationMatch>>> SearchLocationsAsync(
         [Required, StringLength(MaxNameLength, MinimumLength = MinNameLength)] string name,
         ILocationSearchService locationSearchService,
-        CancellationToken cancellationToken) =>
-        TypedResults.Ok(await locationSearchService.SearchAsync(name, cancellationToken));
+        CancellationToken cancellationToken,
+        [AllowedValues(Polish, English)] string language = Polish) =>
+        TypedResults.Ok(await locationSearchService.SearchAsync(name, language, cancellationToken));
 }
