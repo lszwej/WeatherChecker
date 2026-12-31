@@ -25,6 +25,7 @@ public sealed class WeatherFormPageTests(WebApplicationFactory<Program> factory)
         Assert.Contains("""id="clear-button" """.TrimEnd(), html);
         Assert.DoesNotContain("value=", html);
         Assert.DoesNotContain("id=\"location-name\"", html);
+        Assert.DoesNotContain("id=\"device-location-button\"", html);
     }
 
     [Fact]
@@ -36,6 +37,7 @@ public sealed class WeatherFormPageTests(WebApplicationFactory<Program> factory)
 
         Assert.Contains("id=\"location-name\"", html);
         Assert.Contains("id=\"clear-button\"", html);
+        Assert.Contains("id=\"device-location-button\"", html);
         Assert.DoesNotContain("id=\"latitude\"", html);
     }
 
@@ -82,8 +84,22 @@ public sealed class WeatherFormPageTests(WebApplicationFactory<Program> factory)
     }
 
     [Theory]
+    [InlineData("/js/location-search.js", true)]
+    [InlineData("/js/coordinates-form.js", false)]
+    public async Task DeviceLocation_IsUsedOnlyByLocationPage(string scriptPath, bool usesDeviceLocation)
+    {
+        using var client = factory.CreateClient();
+
+        var script = await client.GetStringAsync(scriptPath);
+
+        Assert.Equal(usesDeviceLocation, script.Contains("./device-location.js", StringComparison.Ordinal));
+    }
+
+    [Theory]
     [InlineData("/js/coordinates-form.js", "text/javascript")]
     [InlineData("/js/location-search.js", "text/javascript")]
+    [InlineData("/js/device-location.js", "text/javascript")]
+    [InlineData("/js/device-place.js", "text/javascript")]
     [InlineData("/js/weather-lookup.js", "text/javascript")]
     [InlineData("/js/api-client.js", "text/javascript")]
     [InlineData("/js/i18n.js", "text/javascript")]
