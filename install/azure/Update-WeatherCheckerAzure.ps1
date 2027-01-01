@@ -3,7 +3,7 @@
 .SYNOPSIS
     Builds WeatherChecker from the current working tree and deploys it to an existing Azure web app.
 .EXAMPLE
-    .\install\Update-WeatherCheckerAzure.ps1
+    .\install\azure\Update-WeatherCheckerAzure.ps1
 #>
 [CmdletBinding()]
 param(

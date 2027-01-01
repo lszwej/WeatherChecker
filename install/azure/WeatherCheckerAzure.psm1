@@ -1,7 +1,7 @@
 Set-StrictMode -Version Latest
 
 $AzureCliInstallDirectory = Join-Path $env:ProgramFiles 'Microsoft SDKs\Azure\CLI2\wbin'
-$ProjectPath = Join-Path $PSScriptRoot '..\WeatherChecker\WeatherChecker.csproj'
+$ProjectPath = Join-Path $PSScriptRoot '..\..\WeatherChecker\WeatherChecker.csproj'
 $AppNamePattern = '^[a-z0-9][a-z0-9-]{0,58}[a-z0-9]$'
 
 function Assert-CommandAvailable {
@@ -157,7 +157,7 @@ function Publish-WeatherCheckerToAzure {
     )
 
     if (-not (Test-AzureWebAppExists -ResourceGroup $ResourceGroup -AppName $AppName)) {
-        throw "App '$AppName' does not exist in resource group '$ResourceGroup'. Create it first with install\New-WeatherCheckerAzure.ps1."
+        throw "App '$AppName' does not exist in resource group '$ResourceGroup'. Create it first with install\azure\New-WeatherCheckerAzure.ps1."
     }
 
     $packagePath = New-WeatherCheckerPackage

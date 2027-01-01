@@ -3,7 +3,7 @@
 .SYNOPSIS
     Creates the Azure resources for WeatherChecker (resource group, Linux App Service plan, .NET 10 web app) and deploys the first version.
 .EXAMPLE
-    .\install\New-WeatherCheckerAzure.ps1 -AppName weatherchecker-myname
+    .\install\azure\New-WeatherCheckerAzure.ps1 -AppName weatherchecker-myname
 #>
 [CmdletBinding()]
 param(
