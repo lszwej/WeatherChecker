@@ -1,3 +1,4 @@
+using Microsoft.Extensions.Hosting.WindowsServices;
 using Serilog;
 using WeatherChecker.Configuration;
 using WeatherChecker.Endpoints;
@@ -8,7 +9,12 @@ Log.Logger = new LoggerConfiguration()
 
 try
 {
-    var builder = WebApplication.CreateBuilder(args);
+    var builder = WebApplication.CreateBuilder(new WebApplicationOptions
+    {
+        Args = args,
+        ContentRootPath = WindowsServiceHelpers.IsWindowsService() ? AppContext.BaseDirectory : default,
+    });
+    builder.Host.UseWindowsService(options => options.ServiceName = "WeatherChecker");
     builder.Configuration.ResolveRelativeLogPathsAgainst(AppContext.BaseDirectory);
 
     builder.Services.AddSerilog((services, loggerConfiguration) => loggerConfiguration

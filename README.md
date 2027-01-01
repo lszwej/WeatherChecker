@@ -82,7 +82,9 @@ WeatherChecker/
 ├── Models/          # domain records and WMO code mapping
 └── wwwroot/         # HTML pages, CSS and JS
 WeatherCheckerTests/ # xUnit tests (unit tests and integration tests with WebApplicationFactory)
-install/             # PowerShell scripts that create and update the Azure deployment
+install/
+├── azure/           # PowerShell scripts that create and update the Azure deployment
+└── windows/         # scripts that install and uninstall the Windows service
 ```
 
 ## Logging
@@ -117,9 +119,32 @@ The Open-Meteo API URLs are set in `appsettings.json`: `OpenMeteo:BaseUrl` for t
 dotnet test
 ```
 
+## Windows service
+
+The application can run in the background as a Windows service. Installing it requires the .NET 10 SDK. Run the scripts from the repository root in a command prompt opened as administrator.
+
+```bat
+install\windows\install-service.cmd [install_directory]
+```
+
+The install script does the following:
+
+1. Stops and removes the previous installation of the service, if there is one.
+2. Publishes the application in the Release configuration to `%ProgramFiles%\WeatherChecker` or to the given directory.
+3. Creates a self-signed `CN=WeatherChecker` certificate in the `LocalMachine\My` store, or uses an existing one, and adds it to the trusted certificates in `LocalMachine\Root`.
+4. Registers the **WeatherChecker** service with delayed automatic start and restart on failure, then starts it.
+
+The application is then available at **https://localhost:5002**, over HTTPS only. Logs are written to `Logs` in the install directory. To update the application after changing the code, run the install script again.
+
+```bat
+install\windows\uninstall-service.cmd
+```
+
+The uninstall script removes only the service. The application files, logs and certificate remain on the computer.
+
 ## Deploying to Azure
 
-The `install` folder contains PowerShell scripts that deploy the application to Azure App Service (Linux, .NET 10). Run them from the repository root in Windows PowerShell 5.1 or PowerShell 7.
+The `install\azure` folder contains PowerShell scripts that deploy the application to Azure App Service (Linux, .NET 10). Run them from the repository root in Windows PowerShell 5.1 or PowerShell 7.
 
 ### Prerequisites
 
@@ -140,7 +165,7 @@ Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
 ### First deployment (creating the application)
 
 ```powershell
-.\install\New-WeatherCheckerAzure.ps1 -AppName weatherchecker-<unique-suffix>
+.\install\azure\New-WeatherCheckerAzure.ps1 -AppName weatherchecker-<unique-suffix>
 ```
 
 The script creates the resource group, the App Service plan and the web app, enforces HTTPS, then builds the application and deploys it. It is safe to run again: resources that already exist are reused. The app name becomes part of the `<app-name>.azurewebsites.net` address. It must be globally unique and use only lowercase letters, digits and hyphens (2–60 characters).
@@ -159,7 +184,7 @@ The script creates the resource group, the App Service plan and the web app, enf
 After changing the code, deploy the current working tree to the existing app:
 
 ```powershell
-.\install\Update-WeatherCheckerAzure.ps1
+.\install\azure\Update-WeatherCheckerAzure.ps1
 ```
 
 For an app with a different name, resource group or tenant, pass `-AppName`, `-ResourceGroup` or `-TenantId`. After signing in, the script runs `dotnet publish` in Release mode and packs the output with `tar.exe`. If the app is stopped, the script starts it. It sets the app settings `ASPNETCORE_ENVIRONMENT=Azure` and `TZ=Europe/Warsaw`, then deploys the package with `az webapp deploy` and checks that `/weather/current` responds. On the free F1 tier, the first request after a deployment can take a minute. After a deployment, refresh the page with Ctrl+F5 so the browser does not serve cached JS and CSS.
