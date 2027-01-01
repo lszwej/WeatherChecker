@@ -107,6 +107,8 @@ dotnet run --project .\WeatherChecker\WeatherChecker.csproj
 
 The application URL is printed to the console and defined in `Properties/launchSettings.json`. In the Development environment, the OpenAPI document is available at `/openapi/v1.json`.
 
+HTTP requests are redirected to HTTPS: `http://localhost:5116` leads to `https://localhost:7050`. If the browser does not trust the local certificate, run `dotnet dev-certs https --trust` once. There is no HTTP-only launch profile, which matches the HTTPS Only setting on Azure. Outside Development, HTTPS responses also carry the `Strict-Transport-Security` header (HSTS).
+
 The Open-Meteo API URLs are set in `appsettings.json`: `OpenMeteo:BaseUrl` for the forecast and `OpenMeteo:GeocodingBaseUrl` for the place search.
 
 ## Tests

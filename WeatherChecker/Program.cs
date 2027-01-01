@@ -34,6 +34,10 @@ try
     {
         app.MapOpenApi();
     }
+    else
+    {
+        app.UseHsts();
+    }
 
     app.UseSerilogRequestLogging();
     app.UseHttpsRedirection();
