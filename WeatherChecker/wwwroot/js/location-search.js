@@ -1,7 +1,9 @@
 import { fetchJson } from "./api-client.js";
-import { fetchDeviceCoordinates } from "./device-location.js";
-import { fetchDevicePlaceName } from "./device-place.js";
-import { currentLanguage, LocalizedError, onLanguageChange, setErrorText, setPlainText, setTranslatedText } from "./i18n.js";
+import { createDeviceLookup } from "./device-lookup.js";
+import { currentLanguage, LocalizedError, setErrorText, setPlainText, setTranslatedText } from "./i18n.js";
+import { locationHistory } from "./location-memory.js";
+import { describePlace, formatCoordinates } from "./place-text.js";
+import { createRecentPlaces } from "./recent-places.js";
 import { createWeatherLookup } from "./weather-lookup.js";
 
 const locationsEndpoint = "/locations";
@@ -17,9 +19,6 @@ const statusElement = document.getElementById("location-status");
 const matchesList = document.getElementById("location-matches");
 
 let pendingSearch = null;
-let pendingDeviceLocation = null;
-let pendingPlaceLookup = null;
-let displayedDeviceCoordinates = null;
 
 const setBusy = (isBusy, busyLabelKey) => {
     searchButton.disabled = isBusy;
@@ -29,12 +28,6 @@ const setBusy = (isBusy, busyLabelKey) => {
 const weatherLookup = createWeatherLookup({
     onLoadingChange: (isLoading) => setBusy(isLoading, "action.loading"),
 });
-
-const describeLocation = ({ name, region, country }) => [name, region, country].filter(Boolean).join(", ");
-
-const formatCoordinates = ({ latitude, longitude }) => `${latitude.toFixed(4)}, ${longitude.toFixed(4)}`;
-
-const formatDeviceCoordinates = ({ latitude, longitude }) => `${latitude}, ${longitude}`;
 
 const showError = (error) => {
     setErrorText(errorElement, error);
@@ -53,7 +46,7 @@ const renderMatch = (location) => {
     button.type = "button";
     button.className = "choice";
     coordinates.textContent = formatCoordinates(location.coordinates);
-    button.append(describeLocation(location), coordinates);
+    button.append(describePlace(location), coordinates);
     button.addEventListener("click", () => selectLocation(location));
     item.append(button);
     return item;
@@ -64,65 +57,41 @@ const showMatches = (matches) => {
     matchesList.hidden = matches.length === 0;
 };
 
-const cancelDeviceLocation = () => {
-    if (!pendingDeviceLocation) return;
-    pendingDeviceLocation.abort();
-    pendingDeviceLocation = null;
-    setPlainText(statusElement, "");
-};
-
-const forgetDevicePlace = () => {
-    pendingPlaceLookup?.abort();
-    pendingPlaceLookup = null;
-    displayedDeviceCoordinates = null;
-};
-
 const resetSearch = () => {
-    cancelDeviceLocation();
-    forgetDevicePlace();
+    deviceLookup.reset();
     pendingSearch?.abort();
     pendingSearch = null;
     weatherLookup.reset();
     clearError();
     showMatches([]);
-    setPlainText(statusElement, "");
 };
 
-const selectLocation = (location) => {
+const showLocation = (location) => {
     resetSearch();
-    setTranslatedText(statusElement, "location.selected", { location: describeLocation(location) });
-    nameInput.focus();
+    setTranslatedText(statusElement, "location.selected", { location: describePlace(location) });
     weatherLookup.show(location.coordinates);
 };
 
-const showDevicePlace = async (coordinates) => {
-    pendingPlaceLookup?.abort();
-    const lookup = new AbortController();
-    pendingPlaceLookup = lookup;
-
-    const place = await fetchDevicePlaceName(coordinates, lookup.signal).catch(() => null);
-    if (!place || lookup.signal.aborted) return;
-    setTranslatedText(statusElement, "device.locatedIn", { place, coordinates: formatDeviceCoordinates(coordinates) });
+const selectLocation = (location) => {
+    recentPlaces.remember(location);
+    showLocation(location);
+    nameInput.focus();
 };
 
-const showDeviceWeather = async () => {
-    const deviceLocation = new AbortController();
-    pendingDeviceLocation = deviceLocation;
-    setTranslatedText(statusElement, "device.locating");
+const recentPlaces = createRecentPlaces({
+    history: locationHistory,
+    onSelect: selectLocation,
+    focusWhenEmpty: clearButton,
+});
 
-    try {
-        const coordinates = await fetchDeviceCoordinates();
-        if (deviceLocation.signal.aborted) return;
-        setTranslatedText(statusElement, "device.located", { coordinates: formatDeviceCoordinates(coordinates) });
-        displayedDeviceCoordinates = coordinates;
-        showDevicePlace(coordinates);
+const deviceLookup = createDeviceLookup({
+    statusElement,
+    onLocated: (coordinates) => {
+        recentPlaces.remember({ coordinates });
         weatherLookup.show(coordinates);
-    } catch (error) {
-        if (!deviceLocation.signal.aborted) setErrorText(statusElement, error);
-    } finally {
-        if (pendingDeviceLocation === deviceLocation) pendingDeviceLocation = null;
-    }
-};
+    },
+    onNamed: recentPlaces.rename,
+});
 
 form.addEventListener("submit", async (event) => {
     event.preventDefault();
@@ -161,14 +130,13 @@ clearButton.addEventListener("click", () => {
 deviceLocationButton.addEventListener("click", () => {
     resetSearch();
     nameInput.value = "";
-    showDeviceWeather();
+    deviceLookup.start();
 });
 
 nameInput.addEventListener("input", () => {
-    cancelDeviceLocation();
+    deviceLookup.cancelDetection();
     clearError();
 });
 
-onLanguageChange(() => {
-    if (displayedDeviceCoordinates) showDevicePlace(displayedDeviceCoordinates);
-});
+const lastPlace = recentPlaces.mostRecent();
+if (lastPlace) showLocation(lastPlace);
