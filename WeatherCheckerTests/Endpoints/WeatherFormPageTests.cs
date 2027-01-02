@@ -25,7 +25,7 @@ public sealed class WeatherFormPageTests(WebApplicationFactory<Program> factory)
         Assert.Contains("""id="clear-button" """.TrimEnd(), html);
         Assert.DoesNotContain("value=", html);
         Assert.DoesNotContain("id=\"location-name\"", html);
-        Assert.DoesNotContain("id=\"device-location-button\"", html);
+        Assert.Contains("id=\"device-location-button\"", html);
     }
 
     [Fact]
@@ -39,6 +39,21 @@ public sealed class WeatherFormPageTests(WebApplicationFactory<Program> factory)
         Assert.Contains("id=\"clear-button\"", html);
         Assert.Contains("id=\"device-location-button\"", html);
         Assert.DoesNotContain("id=\"latitude\"", html);
+    }
+
+    [Theory]
+    [InlineData("/")]
+    [InlineData(CoordinatesPagePath)]
+    public async Task Pages_ServeHiddenRecentPlacesBelowForm(string path)
+    {
+        using var client = factory.CreateClient();
+
+        var html = await client.GetStringAsync(path);
+        var recentPlacesIndex = html.IndexOf("""<section id="recent-places" """.TrimEnd(), StringComparison.Ordinal);
+
+        Assert.InRange(recentPlacesIndex, html.IndexOf("</form>", StringComparison.Ordinal), html.Length);
+        Assert.Contains("aria-labelledby=\"recent-places-heading\" hidden>", html);
+        Assert.Contains("id=\"clear-history-button\"", html);
     }
 
     [Theory]
@@ -84,22 +99,27 @@ public sealed class WeatherFormPageTests(WebApplicationFactory<Program> factory)
     }
 
     [Theory]
-    [InlineData("/js/location-search.js", true)]
-    [InlineData("/js/coordinates-form.js", false)]
-    public async Task DeviceLocation_IsUsedOnlyByLocationPage(string scriptPath, bool usesDeviceLocation)
+    [InlineData("/js/location-search.js")]
+    [InlineData("/js/coordinates-form.js")]
+    public async Task PageScripts_UseDeviceLocationAndHistory(string scriptPath)
     {
         using var client = factory.CreateClient();
 
         var script = await client.GetStringAsync(scriptPath);
 
-        Assert.Equal(usesDeviceLocation, script.Contains("./device-location.js", StringComparison.Ordinal));
+        Assert.Contains("./device-lookup.js", script);
+        Assert.Contains("./recent-places.js", script);
     }
 
     [Theory]
     [InlineData("/js/coordinates-form.js", "text/javascript")]
     [InlineData("/js/location-search.js", "text/javascript")]
     [InlineData("/js/device-location.js", "text/javascript")]
+    [InlineData("/js/device-lookup.js", "text/javascript")]
     [InlineData("/js/device-place.js", "text/javascript")]
+    [InlineData("/js/location-memory.js", "text/javascript")]
+    [InlineData("/js/place-text.js", "text/javascript")]
+    [InlineData("/js/recent-places.js", "text/javascript")]
     [InlineData("/js/weather-lookup.js", "text/javascript")]
     [InlineData("/js/api-client.js", "text/javascript")]
     [InlineData("/js/i18n.js", "text/javascript")]

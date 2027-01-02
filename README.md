@@ -6,7 +6,7 @@ A .NET 10 web application that returns the current weather and a daily forecast 
 
 ## How it works
 
-1. On the main page the user searches for a place by name and picks one of the matches, which fetches the weather, or clicks a button to use the device's location instead. On the coordinates page the user enters latitude and longitude or picks one of the example Polish cities. The fields start empty. You can also skip the pages and call the API directly.
+1. On the main page the user searches for a place by name and picks one of the matches, which fetches the weather, or clicks a button to use the device's location instead. On the coordinates page the user enters latitude and longitude or picks one of the example Polish cities. The browser remembers recently used places, so they do not have to be entered again. You can also skip the pages and call the API directly.
 2. The endpoint validates the coordinates: latitude must be between -90 and 90, and longitude between -180 and 180. Invalid input returns `400` with details in `ValidationProblem` format.
 3. `OpenMeteoWeatherService` fetches the data from Open-Meteo. Place names are resolved by `OpenMeteoLocationSearchService`, which uses the separate Open-Meteo geocoding API, because the forecast API accepts only coordinates. Requests are retried on transient provider errors (`AddStandardResilienceHandler`).
 4. The WMO weather code returned by Open-Meteo is mapped to a Polish description, e.g. `73` → "Umiarkowane opady śniegu" (moderate snowfall).
@@ -21,11 +21,13 @@ The site has two pages, linked by the navigation at the top:
 | Address | Page | Description |
 |---|---|---|
 | `/` | Lokalizacja (location) | **Szukaj** (search) lists up to 10 matching places with region, country and coordinates, so that places sharing a name can be told apart. Picking one fetches its current weather. **Użyj mojej lokalizacji** (use my location) fetches the weather for the device's location. |
-| `/coordinates.html` | Współrzędne (coordinates) | The user enters latitude and longitude or picks an example city, and **Sprawdź pogodę** (check weather) fetches the current conditions. |
+| `/coordinates.html` | Współrzędne (coordinates) | The user enters latitude and longitude or picks an example city, and **Sprawdź pogodę** (check weather) fetches the current conditions. **Użyj mojej lokalizacji** fills in the coordinates of the device's location and fetches its weather. |
 
-The device's location is read only after that button is clicked, by the browser's Geolocation API, which needs the user's consent and HTTPS (or `localhost`). The page rounds the coordinates to two decimal places (about 1 km) before sending them anywhere. The city and country are read from the same rounded coordinates by the free [BigDataCloud](https://www.bigdatacloud.com/docs/api/free-reverse-geocode-to-city-api) API, called directly from the browser as its terms require; if it does not respond, the page shows only the coordinates and the weather. If access is refused or the location cannot be determined, the page says so and the name search still works. Typing a name or searching cancels a detection in progress.
+The device's location is read only after that button is clicked, by the browser's Geolocation API, which needs the user's consent and HTTPS (or `localhost`). The page rounds the coordinates to two decimal places (about 1 km) before sending them anywhere. The city and country are read from the same rounded coordinates by the free [BigDataCloud](https://www.bigdatacloud.com/docs/api/free-reverse-geocode-to-city-api) API, called directly from the browser as its terms require; if it does not respond, the page shows only the coordinates and the weather. If access is refused or the location cannot be determined, the page says so and the location can still be entered manually. Typing or searching cancels a detection in progress.
 
 On both pages **Wyczyść** (clear) empties the fields and removes the result.
+
+Each page remembers the last five entries in its own **Historia** (history) list: the location page keeps places found by name or read from the device, and the coordinates page keeps coordinates that were checked or read from the device. Picking an entry fetches its weather, and opening the page does so for the most recent one, without reading the device's location again. The **×** button removes a single entry, and **Wyczyść historię** (clear history) empties that page's list. The entries do not expire. They are kept only in the browser's `localStorage`, without any weather data, so the conditions shown are always freshly fetched. Names stay in the language they were found in.
 
 The flag button next to the theme toggle switches the page between Polish (default) and English. The choice is remembered in the browser. The API itself always returns weather condition descriptions in Polish; the page translates them from the WMO code.
 

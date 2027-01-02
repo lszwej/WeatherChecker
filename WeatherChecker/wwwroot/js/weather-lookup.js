@@ -43,21 +43,21 @@ export const createWeatherLookup = ({ onLoadingChange }) => {
     let pendingRequest = null;
     let displayedWeather = null;
 
-    const showResult = (content, { isFailure = false } = {}) => {
+    const showResult = (content, { isFailure = false, revealResult }) => {
         resultSection.replaceChildren(content);
         resultSection.classList.toggle("failure", isFailure);
         resultSection.hidden = false;
-        resultSection.scrollIntoView({ block: "nearest" });
+        if (revealResult) resultSection.scrollIntoView({ block: "nearest" });
     };
 
-    const showWeather = (weather) => {
+    const showWeather = (weather, revealResult) => {
         displayedWeather = weather;
-        showResult(renderWeather(weather));
+        showResult(renderWeather(weather), { revealResult });
     };
 
-    const showFailure = (error) => {
+    const showFailure = (error, revealResult) => {
         displayedWeather = null;
-        showResult(renderFailure(error), { isFailure: true });
+        showResult(renderFailure(error), { isFailure: true, revealResult });
     };
 
     const reset = () => {
@@ -70,16 +70,16 @@ export const createWeatherLookup = ({ onLoadingChange }) => {
         resultSection.hidden = true;
     };
 
-    const show = async ({ latitude, longitude }) => {
+    const show = async ({ latitude, longitude }, { revealResult = true } = {}) => {
         pendingRequest?.abort();
         const request = new AbortController();
         pendingRequest = request;
         onLoadingChange(true);
 
         try {
-            showWeather(await fetchJson(currentWeatherEndpoint, { latitude, longitude }, request.signal));
+            showWeather(await fetchJson(currentWeatherEndpoint, { latitude, longitude }, request.signal), revealResult);
         } catch (error) {
-            if (error.name !== "AbortError") showFailure(error);
+            if (error.name !== "AbortError") showFailure(error, revealResult);
         } finally {
             if (pendingRequest === request) {
                 pendingRequest = null;
